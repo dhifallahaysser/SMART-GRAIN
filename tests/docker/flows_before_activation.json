@@ -1,0 +1,1520 @@
+[
+    {
+        "id": "tab_silo",
+        "type": "tab",
+        "label": "Smart Grain Silo",
+        "disabled": false,
+        "info": "Projet 19 – passerelle, logique (auto / manuel / programmé), IA, MySQL et tableau de bord."
+    },
+    {
+        "id": "broker",
+        "type": "mqtt-broker",
+        "name": "Mosquitto local",
+        "broker": "mqtt",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "mysqlcfg",
+        "type": "MySQLdatabase",
+        "name": "MySQL silo",
+        "host": "db",
+        "port": "3306",
+        "db": "silo",
+        "tz": "",
+        "charset": "UTF8"
+    },
+    {
+        "id": "ui_tab",
+        "type": "ui_tab",
+        "name": "Smart Grain Silo",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "g_etat",
+        "type": "ui_group",
+        "name": "État du silo",
+        "tab": "ui_tab",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "g_ctrl",
+        "type": "ui_group",
+        "name": "Contrôle (3 modes)",
+        "tab": "ui_tab",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "g_mes",
+        "type": "ui_group",
+        "name": "Mesures en direct",
+        "tab": "ui_tab",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "g_prog",
+        "type": "ui_group",
+        "name": "Mode programmé",
+        "tab": "ui_tab",
+        "order": 4,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "g_graph",
+        "type": "ui_group",
+        "name": "Graphiques",
+        "tab": "ui_tab",
+        "order": 5,
+        "disp": true,
+        "width": "18",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "g_alert",
+        "type": "ui_group",
+        "name": "Alertes",
+        "tab": "ui_tab",
+        "order": 6,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "g_export",
+        "type": "ui_group",
+        "name": "Stockage et export Excel",
+        "tab": "ui_tab",
+        "order": 7,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "6b6149761ecc3c7e",
+        "type": "ui_base",
+        "theme": {
+            "name": "theme-light",
+            "lightTheme": {
+                "default": "#0094CE",
+                "baseColor": "#0094CE",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": false
+            },
+            "darkTheme": {
+                "default": "#097479",
+                "baseColor": "#097479",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": false
+            },
+            "customTheme": {
+                "name": "Untitled Theme 1",
+                "default": "#4B7930",
+                "baseColor": "#4B7930",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+            },
+            "themeState": {
+                "base-color": {
+                    "default": "#0094CE",
+                    "value": "#0094CE",
+                    "edited": false
+                },
+                "page-titlebar-backgroundColor": {
+                    "value": "#0094CE",
+                    "edited": false
+                },
+                "page-backgroundColor": {
+                    "value": "#fafafa",
+                    "edited": false
+                },
+                "page-sidebar-backgroundColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "group-textColor": {
+                    "value": "#1bbfff",
+                    "edited": false
+                },
+                "group-borderColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "group-backgroundColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "widget-textColor": {
+                    "value": "#111111",
+                    "edited": false
+                },
+                "widget-backgroundColor": {
+                    "value": "#0094ce",
+                    "edited": false
+                },
+                "widget-borderColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "base-font": {
+                    "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+                }
+            },
+            "angularTheme": {
+                "primary": "indigo",
+                "accents": "blue",
+                "warn": "red",
+                "background": "grey",
+                "palette": "light"
+            }
+        },
+        "site": {
+            "name": "Node-RED Dashboard",
+            "hideToolbar": "false",
+            "allowSwipe": "false",
+            "lockMenu": "false",
+            "allowTempTheme": "true",
+            "dateFormat": "DD/MM/YYYY",
+            "sizes": {
+                "sx": 48,
+                "sy": 48,
+                "gx": 6,
+                "gy": 6,
+                "cx": 6,
+                "cy": 6,
+                "px": 0,
+                "py": 0
+            }
+        }
+    },
+    {
+        "id": "mqtt_out",
+        "type": "mqtt out",
+        "z": "tab_silo",
+        "name": "Commandes MQTT",
+        "topic": "",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker",
+        "x": 1290,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "toast",
+        "type": "ui_toast",
+        "z": "tab_silo",
+        "position": "top right",
+        "displayTime": "4",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "Notification",
+        "x": 1290,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "db_alerte",
+        "type": "mysql",
+        "z": "tab_silo",
+        "mydb": "mysqlcfg",
+        "name": "Enregistrer alerte",
+        "x": 1290,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ga_t",
+        "type": "ui_gauge",
+        "z": "tab_silo",
+        "name": "Température",
+        "group": "g_mes",
+        "order": 1,
+        "width": 2,
+        "height": 3,
+        "gtype": "gage",
+        "title": "Température",
+        "label": "°C",
+        "format": "{{value | number:1}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#2e9e5b",
+            "#e08a1e",
+            "#d23c3c"
+        ],
+        "seg1": 25,
+        "seg2": 35,
+        "diff": false,
+        "className": "",
+        "x": 1290,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "ga_h",
+        "type": "ui_gauge",
+        "z": "tab_silo",
+        "name": "Humidité",
+        "group": "g_mes",
+        "order": 2,
+        "width": 2,
+        "height": 3,
+        "gtype": "gage",
+        "title": "Humidité",
+        "label": "%",
+        "format": "{{value | number:1}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#2e9e5b",
+            "#e08a1e",
+            "#d23c3c"
+        ],
+        "seg1": 60,
+        "seg2": 70,
+        "diff": false,
+        "className": "",
+        "x": 1290,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "ga_n",
+        "type": "ui_gauge",
+        "z": "tab_silo",
+        "name": "Niveau",
+        "group": "g_mes",
+        "order": 3,
+        "width": 2,
+        "height": 3,
+        "gtype": "gage",
+        "title": "Niveau",
+        "label": "%",
+        "format": "{{value | number:1}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#d23c3c",
+            "#2e9e5b",
+            "#e08a1e"
+        ],
+        "seg1": 10,
+        "seg2": 90,
+        "diff": false,
+        "className": "",
+        "x": 1290,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "ch_t",
+        "type": "ui_chart",
+        "z": "tab_silo",
+        "name": "Température (°C)",
+        "group": "g_graph",
+        "order": 1,
+        "width": 6,
+        "height": 4,
+        "label": "Température (°C)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "En attente…",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "50",
+        "removeOlder": "1",
+        "removeOlderPoints": "200",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#d9a441",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1290,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ch_h",
+        "type": "ui_chart",
+        "z": "tab_silo",
+        "name": "Humidité (%)",
+        "group": "g_graph",
+        "order": 2,
+        "width": 6,
+        "height": 4,
+        "label": "Humidité (%)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "En attente…",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "100",
+        "removeOlder": "1",
+        "removeOlderPoints": "200",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#3b6fb6",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1290,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ch_n",
+        "type": "ui_chart",
+        "z": "tab_silo",
+        "name": "Niveau (%)",
+        "group": "g_graph",
+        "order": 3,
+        "width": 6,
+        "height": 4,
+        "label": "Niveau (%)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "En attente…",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "100",
+        "removeOlder": "1",
+        "removeOlderPoints": "200",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#2e9e5b",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1290,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_etat",
+        "type": "ui_template",
+        "z": "tab_silo",
+        "group": "g_etat",
+        "name": "",
+        "order": 1,
+        "width": 6,
+        "height": 1,
+        "format": "<div ng-style=\"{'background': msg.couleur=='rouge' ? '#d23c3c' : (msg.couleur=='orange' ? '#e08a1e' : '#2e9e5b')}\"\n     style=\"color:#fff;padding:14px;border-radius:10px;font-weight:600;font-size:18px;text-align:center\">\n  {{msg.payload || 'En attente des mesures…'}}\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1290,
+        "y": 560,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_ia",
+        "type": "ui_template",
+        "z": "tab_silo",
+        "group": "g_etat",
+        "name": "",
+        "order": 2,
+        "width": 6,
+        "height": 2,
+        "format": "<div style=\"display:flex;justify-content:space-between;align-items:center;padding:6px 4px\">\n  <span>Classification IA</span>\n  <span ng-style=\"{'background': msg.payload=='critique' ? '#d23c3c' : (msg.payload=='probleme' ? '#e08a1e' : (msg.payload=='normal' ? '#2e9e5b' : '#888'))}\"\n        style=\"color:#fff;padding:4px 14px;border-radius:20px;font-weight:600\">\n    {{ {'normal':'Normal','probleme':'Problème','critique':'Critique'}[msg.payload] || 'Inconnu' }}\n  </span>\n</div>\n<div style=\"font-size:12px;opacity:.7;padding:0 4px\">Confiance : {{msg.confiance ? (msg.confiance*100 | number:0) + ' %' : '—'}} · arbre de décision</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1290,
+        "y": 600,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_alertes",
+        "type": "ui_template",
+        "z": "tab_silo",
+        "group": "g_alert",
+        "name": "",
+        "order": 1,
+        "width": 6,
+        "height": 6,
+        "format": "<div ng-if=\"!msg.payload || !msg.payload.length\" style=\"opacity:.6\">Aucune alerte.</div>\n<div ng-repeat=\"a in msg.payload\" style=\"display:flex;gap:10px;padding:5px 0;border-bottom:1px solid rgba(128,128,128,.25);font-size:14px\">\n  <span style=\"width:6px;border-radius:3px;flex-shrink:0\"\n        ng-style=\"{'background': a.type=='danger' ? '#d23c3c' : (a.type=='warn' ? '#e08a1e' : '#3b6fb6')}\"></span>\n  <span style=\"opacity:.6;min-width:62px\">{{a.heure}}</span><span>{{a.message}}</span>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1290,
+        "y": 440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_dl",
+        "type": "ui_template",
+        "z": "tab_silo",
+        "group": "g_export",
+        "name": "",
+        "order": 2,
+        "width": 6,
+        "height": 2,
+        "format": "<div style=\"font-size:13px;opacity:.75\">Toutes les mesures sont enregistrées dans MySQL. Le bouton télécharge un fichier CSV qui s'ouvre directement dans Excel.</div>\n<script>\n(function (scope) {\n  scope.$watch('msg', function (msg) {\n    if (!msg || !msg.filename || typeof msg.payload !== 'string') return;\n    var blob = new Blob([msg.payload], { type: 'text/csv;charset=utf-8' });\n    var a = document.createElement('a');\n    a.href = URL.createObjectURL(blob); a.download = msg.filename;\n    document.body.appendChild(a); a.click(); a.remove();\n  });\n})(scope);\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "className": "",
+        "x": 1290,
+        "y": 1240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "txt_led",
+        "type": "ui_text",
+        "z": "tab_silo",
+        "group": "g_ctrl",
+        "order": 4,
+        "width": 6,
+        "height": 1,
+        "name": "LED / buzzer",
+        "label": "LED / buzzer",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1290,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "txt_prog",
+        "type": "ui_text",
+        "z": "tab_silo",
+        "group": "g_prog",
+        "order": 3,
+        "width": 6,
+        "height": 1,
+        "name": "Prochain cycle",
+        "label": "Prochain cycle",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1290,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "txt_res",
+        "type": "ui_text",
+        "z": "tab_silo",
+        "group": "g_export",
+        "order": 3,
+        "width": 6,
+        "height": 1,
+        "name": "Dernier export",
+        "label": "Dernier export",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1290,
+        "y": 1280,
+        "wires": []
+    },
+    {
+        "id": "sw_trappe",
+        "type": "ui_switch",
+        "z": "tab_silo",
+        "name": "Trappe",
+        "label": "Trappe (ouverte)",
+        "tooltip": "",
+        "group": "g_ctrl",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "decouple": "true",
+        "topic": "trappe",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ouverte",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "fermee",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "className": "",
+        "x": 170,
+        "y": 760,
+        "wires": [
+            [
+                "f_manuel"
+            ]
+        ]
+    },
+    {
+        "id": "sw_vent",
+        "type": "ui_switch",
+        "z": "tab_silo",
+        "name": "Ventilateur",
+        "label": "Ventilateur (marche)",
+        "tooltip": "",
+        "group": "g_ctrl",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "decouple": "true",
+        "topic": "ventilateur",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "on",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "off",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "className": "",
+        "x": 170,
+        "y": 800,
+        "wires": [
+            [
+                "f_manuel"
+            ]
+        ]
+    },
+    {
+        "id": "dd_mode",
+        "type": "ui_dropdown",
+        "z": "tab_silo",
+        "name": "Mode",
+        "label": "Mode de contrôle",
+        "tooltip": "",
+        "place": "Choisir",
+        "group": "g_ctrl",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "options": [
+            {
+                "label": "Automatique (seuils)",
+                "value": "auto",
+                "type": "str"
+            },
+            {
+                "label": "Manuel (boutons)",
+                "value": "manuel",
+                "type": "str"
+            },
+            {
+                "label": "Programmé (toutes les N min)",
+                "value": "programme",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "mode",
+        "topicType": "str",
+        "className": "",
+        "x": 170,
+        "y": 700,
+        "wires": [
+            [
+                "f_mode"
+            ]
+        ]
+    },
+    {
+        "id": "num_int",
+        "type": "ui_numeric",
+        "z": "tab_silo",
+        "name": "Intervalle entre deux cycles (min)",
+        "label": "Intervalle entre deux cycles (min)",
+        "tooltip": "",
+        "group": "g_prog",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "wrap": false,
+        "passthru": false,
+        "topic": "intervalle",
+        "topicType": "str",
+        "format": "{{value}}",
+        "min": "1",
+        "max": "120",
+        "step": "1",
+        "className": "",
+        "x": 170,
+        "y": 860,
+        "wires": [
+            [
+                "f_reglage"
+            ]
+        ]
+    },
+    {
+        "id": "num_dur",
+        "type": "ui_numeric",
+        "z": "tab_silo",
+        "name": "Durée de ventilation (min)",
+        "label": "Durée de ventilation (min)",
+        "tooltip": "",
+        "group": "g_prog",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "wrap": false,
+        "passthru": false,
+        "topic": "duree",
+        "topicType": "str",
+        "format": "{{value}}",
+        "min": "1",
+        "max": "60",
+        "step": "1",
+        "className": "",
+        "x": 170,
+        "y": 900,
+        "wires": [
+            [
+                "f_reglage"
+            ]
+        ]
+    },
+    {
+        "id": "btn_export",
+        "type": "ui_button",
+        "z": "tab_silo",
+        "name": "Exporter",
+        "group": "g_export",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Exporter vers Excel (CSV)",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "file_download",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "export",
+        "topicType": "str",
+        "x": 170,
+        "y": 1240,
+        "wires": [
+            [
+                "f_sql_export"
+            ]
+        ]
+    },
+    {
+        "id": "f_alertes",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Gérer les alertes",
+        "func": "// Entrée : msg.payload = { type: 'info' | 'warn' | 'danger', message: '...' }\nconst a = msg.payload;\nconst liste = flow.get('alertes') || [];\nliste.unshift({ heure: new Date().toLocaleTimeString('fr-FR'), type: a.type, message: a.message });\nif (liste.length > 15) liste.length = 15;\nflow.set('alertes', liste);\nconst sql = { topic: 'INSERT INTO alertes (type, message) VALUES (?, ?)', payload: [a.type, a.message] };\nconst toast = a.type === 'info' ? null : { topic: a.type === 'danger' ? 'DANGER' : 'Alerte', payload: a.message };\nreturn [sql, { payload: liste }, toast];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1010,
+        "y": 440,
+        "wires": [
+            [
+                "db_alerte"
+            ],
+            [
+                "ui_alertes"
+            ],
+            [
+                "toast"
+            ]
+        ]
+    },
+    {
+        "id": "inj_init",
+        "type": "inject",
+        "z": "tab_silo",
+        "name": "Démarrage",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 80,
+        "wires": [
+            [
+                "f_init"
+            ]
+        ]
+    },
+    {
+        "id": "f_init",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Initialisation",
+        "func": "flow.set('mode', 'auto');\nflow.set('prog', { intervalle: 10, duree: 2, enMarche: false, debut: 0, prochain: 0 });\nflow.set('alarme', { echauf: false, critique: false, humide: false, niveau: 'normal' });\nflow.set('commande', {});\nflow.set('derniereMesure', Date.now());\nnode.status({ fill: 'green', shape: 'dot', text: 'mode auto' });\nreturn [{ payload: 'auto' }, { payload: 10 }, { payload: 2 },\n        { topic: 'silo/lcd', payload: 'Mode AUTO|Seuils actifs', retain: true }];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 80,
+        "wires": [
+            [
+                "dd_mode"
+            ],
+            [
+                "num_int"
+            ],
+            [
+                "num_dur"
+            ],
+            [
+                "mqtt_out"
+            ]
+        ]
+    },
+    {
+        "id": "inj_modele",
+        "type": "inject",
+        "z": "tab_silo",
+        "name": "Charger le modèle IA",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 170,
+        "y": 140,
+        "wires": [
+            [
+                "file_modele"
+            ]
+        ]
+    },
+    {
+        "id": "file_modele",
+        "type": "file in",
+        "z": "tab_silo",
+        "name": "modele_ia.json (chemin via SILO_MODEL_PATH)",
+        "filename": "$(SILO_MODEL_PATH)",
+        "filenameType": "str",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 390,
+        "y": 140,
+        "wires": [
+            [
+                "json_modele"
+            ]
+        ]
+    },
+    {
+        "id": "json_modele",
+        "type": "json",
+        "z": "tab_silo",
+        "name": "",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 560,
+        "y": 140,
+        "wires": [
+            [
+                "f_modele"
+            ]
+        ]
+    },
+    {
+        "id": "f_modele",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Mémoriser le modèle",
+        "func": "// Vérifie la structure du JSON avant de l'utiliser dans le classificateur.\nconst m = msg.payload;\nconst valideNoeud = n => {\n    if (!n || typeof n !== 'object') return false;\n    if (typeof n.classe === 'string') return ['normal', 'probleme', 'critique'].includes(n.classe) && Number.isFinite(n.proba);\n    return ['temperature', 'humidite'].includes(n.variable) && Number.isFinite(n.seuil) && valideNoeud(n.gauche) && valideNoeud(n.droite);\n};\nif (!m || !Array.isArray(m.variables) || !m.variables.includes('temperature') || !m.variables.includes('humidite') || !valideNoeud(m.arbre)) {\n    node.error('Modèle IA invalide ou incompatible');\n    return { payload: { type: 'danger', message: 'Le modèle IA est invalide : classification désactivée.' } };\n}\nglobal.set('modele_ia', m);\nconst p = Math.round((m.precision || 0) * 100);\nnode.status({ fill: 'green', shape: 'dot', text: 'modèle chargé (score simulé ' + p + ' %)' });\nreturn { payload: { type: 'info', message: 'Modèle IA chargé (score sur données synthétiques : ' + p + ' %)' } };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 740,
+        "y": 140,
+        "wires": [
+            [
+                "f_alertes"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_capteurs",
+        "type": "mqtt in",
+        "z": "tab_silo",
+        "name": "silo/capteurs",
+        "topic": "silo/capteurs",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 300,
+        "wires": [
+            [
+                "f_valider"
+            ]
+        ]
+    },
+    {
+        "id": "f_valider",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Valider la mesure",
+        "func": "// Validation stricte : seules des mesures complètes et plausibles rafraîchissent le watchdog.\nconst m = (typeof msg.payload === 'object' && msg.payload && !Array.isArray(msg.payload)) ? msg.payload : {};\nconst num = v => (typeof v === 'number' && Number.isFinite(v)) ? v : null;\nconst dans = (v, min, max) => v !== null && v >= min && v <= max ? v : null;\nmsg.mesure = {\n    t: dans(num(m.temperature), -10, 80),\n    h: dans(num(m.humidite), 0, 100),\n    n: dans(num(m.niveau), 0, 100)\n};\nconst invalide = Object.keys(msg.mesure).filter(k => msg.mesure[k] === null);\nif (invalide.length) {\n    node.warn('Mesure partielle/invalidée : ' + invalide.join(', '));\n    // N'écrase pas une mesure précédente valide en base et ne réinitialise pas le watchdog.\n    msg.mesureInvalide = true;\n    return null;\n}\nflow.set('derniereMesure', Date.now());\nif (flow.get('capteursPerdus')) flow.set('capteursPerdus', false);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 300,
+        "wires": [
+            [
+                "f_ia"
+            ]
+        ]
+    },
+    {
+        "id": "f_ia",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "IA : classifier l'état",
+        "func": "// Parcours protégé : données manquantes ou arbre incorrect => classe inconnue.\nconst modele = global.get('modele_ia');\nconst { t, h } = msg.mesure || {};\nif (!modele || !modele.arbre || t === null || h === null || !Number.isFinite(t) || !Number.isFinite(h)) {\n    msg.classe = 'inconnu'; msg.confiance = null;\n    node.status({ fill: 'grey', shape: 'ring', text: modele ? 'mesure incomplète' : 'modèle non chargé' });\n    return msg;\n}\nconst x = { temperature: t, humidite: h };\nlet nd = modele.arbre, garde = 0;\nwhile (nd && nd.classe === undefined && garde++ < 100) {\n    if (!['temperature', 'humidite'].includes(nd.variable) || !Number.isFinite(nd.seuil) || !nd.gauche || !nd.droite) break;\n    nd = (x[nd.variable] <= nd.seuil) ? nd.gauche : nd.droite;\n}\nif (!nd || !['normal', 'probleme', 'critique'].includes(nd.classe)) {\n    msg.classe = 'inconnu'; msg.confiance = null;\n    node.error('Arbre IA incomplet ou invalide');\n    return msg;\n}\nmsg.classe = nd.classe;\nmsg.confiance = Number.isFinite(nd.proba) ? nd.proba : null;\nconst couleur = { normal: 'green', probleme: 'yellow', critique: 'red' }[nd.classe];\nnode.status({ fill: couleur, shape: 'dot', text: nd.classe + (msg.confiance === null ? '' : ' (' + Math.round(msg.confiance * 100) + ' %)') });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 570,
+        "y": 300,
+        "wires": [
+            [
+                "f_decision"
+            ]
+        ]
+    },
+    {
+        "id": "f_decision",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Décision (seuils + mode)",
+        "func": "const S = { temp: 25, tempCritique: 35, humCritique: 70, plein: 90, vide: 10, hystT: 1, hystH: 3 };\nconst { t, h, n } = msg.mesure;\nconst st = flow.get('alarme');\nconst alertes = [];\nconst al = (type, message) => alertes.push({ payload: { type, message } });\n\n// --- Comparaison aux seuils (avec hystérésis) ---\nif (t !== null) {\n    const crit = st.critique ? t > S.tempCritique - S.hystT : t > S.tempCritique;\n    const ech = st.echauf ? t > S.temp - S.hystT : t > S.temp;\n    if (crit && !st.critique) al('danger', 'Température critique : ' + t.toFixed(1) + ' °C');\n    if (ech && !st.echauf) al('warn', 'Échauffement des grains : ' + t.toFixed(1) + ' °C');\n    if (!ech && st.echauf) al('info', 'Température revenue à la normale : ' + t.toFixed(1) + ' °C');\n    st.critique = crit; st.echauf = ech;\n}\nif (h !== null) {\n    const hum = st.humide ? h > S.humCritique - S.hystH : h > S.humCritique;\n    if (hum && !st.humide) al('warn', 'Risque de moisissure : humidité ' + h.toFixed(0) + ' %');\n    st.humide = hum;\n}\nif (n !== null) {\n    const e = n > S.plein ? 'plein' : (n < S.vide ? 'vide' : 'normal');\n    if (e !== st.niveau && e !== 'normal') al('warn', e === 'plein' ? 'Silo plein (' + Math.round(n) + ' %)' : 'Silo presque vide (' + Math.round(n) + ' %)');\n    st.niveau = e;\n}\nif (msg.classe === 'critique' && flow.get('derniereClasse') !== 'critique') al('danger', \"IA : état du silo classé critique\");\nflow.set('derniereClasse', msg.classe);\nflow.set('alarme', st);\n\n// --- LED et buzzer : toujours automatiques (sécurité) ---\nlet led = 'vert', buzzer = 'off', etat = 'État normal';\nif (st.critique) { led = 'rouge'; buzzer = 'on'; etat = 'DANGER : température critique'; }\nelse if (st.echauf) { led = 'orange'; etat = 'Surveillance : échauffement des grains'; }\nelse if (st.humide) { led = 'orange'; etat = 'Surveillance : humidité élevée'; }\n\n// --- Trappe et ventilateur selon le mode ---\nconst mode = flow.get('mode');\nconst voulu = { led, buzzer };\nif (mode === 'auto') {\n    voulu.trappe = (st.echauf || st.critique) ? 'ouverte' : 'fermee';\n    voulu.ventilateur = (st.echauf || st.critique || st.humide) ? 'on' : 'off';\n}\nif (st.critique) { voulu.trappe = 'ouverte'; voulu.ventilateur = 'on'; }   // sécurité, quel que soit le mode\n\nconst cmd = flow.get('commande');\nconst commandes = [];\nfor (const k of Object.keys(voulu)) {\n    if (cmd[k] !== voulu[k]) {\n        cmd[k] = voulu[k];\n        commandes.push({ topic: 'silo/actionneurs/cmd/' + k, payload: voulu[k] });\n    }\n}\nflow.set('commande', cmd);\n\n// --- Enregistrement MySQL ---\nconst sql = (t === null && h === null && n === null) ? null : {\n    topic: 'INSERT INTO mesures (temperature, humidite, niveau, classe_ia) VALUES (?, ?, ?, ?)',\n    payload: [t, h, n === null ? null : Math.round(n), msg.classe]\n};\n\nnode.status({ fill: led === 'vert' ? 'green' : (led === 'orange' ? 'yellow' : 'red'), shape: 'dot', text: 'mode ' + mode + ' · ' + etat });\nreturn [\n    commandes, alertes, sql,\n    t === null ? null : { payload: t },\n    h === null ? null : { payload: h },\n    n === null ? null : { payload: n },\n    { payload: etat, couleur: led },\n    { payload: msg.classe, confiance: msg.confiance },\n    { payload: 'LED ' + led + (buzzer === 'on' ? ' · buzzer ON' : '') }\n];",
+        "outputs": 9,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 810,
+        "y": 300,
+        "wires": [
+            [
+                "mqtt_out"
+            ],
+            [
+                "f_alertes"
+            ],
+            [
+                "db_mesure"
+            ],
+            [
+                "ga_t",
+                "ch_t"
+            ],
+            [
+                "ga_h",
+                "ch_h"
+            ],
+            [
+                "ga_n",
+                "ch_n"
+            ],
+            [
+                "ui_etat"
+            ],
+            [
+                "ui_ia"
+            ],
+            [
+                "txt_led"
+            ]
+        ]
+    },
+    {
+        "id": "db_mesure",
+        "type": "mysql",
+        "z": "tab_silo",
+        "mydb": "mysqlcfg",
+        "name": "Enregistrer mesure",
+        "x": 1060,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "f_mode",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Changer de mode",
+        "func": "const mode = msg.payload;\nif (!['auto', 'manuel', 'programme'].includes(mode)) return null;\nflow.set('mode', mode);\nconst p = flow.get('prog');\nconst lcd = {\n    auto: 'Mode AUTO|Seuils actifs',\n    manuel: 'Mode MANUEL|Commande web',\n    programme: 'Mode PROGRAMME|Cycle ' + p.intervalle + ' min'\n}[mode];\nif (mode === 'programme') { p.enMarche = false; p.prochain = Date.now(); flow.set('prog', p); }   // 1er cycle tout de suite\nconst nom = { auto: 'automatique', manuel: 'manuel', programme: 'programmé' }[mode];\nnode.status({ fill: 'blue', shape: 'dot', text: 'mode ' + nom });\nreturn [{ topic: 'silo/lcd', payload: lcd, retain: true },\n        { payload: { type: 'info', message: 'Mode ' + nom + ' activé' } }];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 700,
+        "wires": [
+            [
+                "mqtt_out"
+            ],
+            [
+                "f_alertes"
+            ]
+        ]
+    },
+    {
+        "id": "f_manuel",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Commande manuelle",
+        "func": "const act = msg.topic;\nconst cmd = flow.get('commande') || {};\nconst valeurs = { trappe: ['ouverte', 'fermee'], ventilateur: ['on', 'off'] };\nif (!valeurs[act] || !valeurs[act].includes(msg.payload)) {\n    return [null, { topic: 'Commande invalide', payload: 'Commande ignorée : action ou valeur inconnue.' }, null,\n        { topic: act, payload: cmd[act] }];\n}\nif (flow.get('mode') !== 'manuel') {\n    return [null, { topic: 'Mode manuel requis', payload: 'Choisissez « Manuel » dans « Mode de contrôle » pour commander à la main.' },\n            null, { topic: act, payload: cmd[act] }];\n}\nif (flow.get('alarme').critique && msg.payload !== (act === 'trappe' ? 'ouverte' : 'on')) {\n    return [null, { topic: 'Sécurité', payload: 'Température critique : la ventilation reste forcée et la trappe ouverte.' },\n            null, { topic: act, payload: cmd[act] }];\n}\ncmd[act] = msg.payload;\nflow.set('commande', cmd);\nreturn [{ topic: 'silo/actionneurs/cmd/' + act, payload: msg.payload }, null,\n        { payload: { type: 'info', message: 'Commande manuelle : ' + act + ' → ' + msg.payload } },\n        { topic: act, payload: msg.payload }];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 780,
+        "wires": [
+            [
+                "mqtt_out"
+            ],
+            [
+                "toast"
+            ],
+            [
+                "f_alertes"
+            ],
+            [
+                "f_retour_switch"
+            ]
+        ]
+    },
+    {
+        "id": "f_retour_switch",
+        "type": "switch",
+        "z": "tab_silo",
+        "name": "Vers l'interrupteur",
+        "property": "topic",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "trappe",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "ventilateur",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 640,
+        "y": 820,
+        "wires": [
+            [
+                "sw_trappe"
+            ],
+            [
+                "sw_vent"
+            ]
+        ]
+    },
+    {
+        "id": "f_reglage",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Réglages du programme",
+        "func": "// Refuse les valeurs invalides et garde une durée strictement inférieure à l'intervalle.\nconst cle = msg.topic;\nconst valeur = Number(msg.payload);\nconst p = flow.get('prog') || { intervalle: 10, duree: 2, enMarche: false, debut: 0, prochain: 0 };\nif (!['intervalle', 'duree'].includes(cle) || !Number.isFinite(valeur) || !Number.isInteger(valeur)) {\n    return { payload: { type: 'warn', message: 'Réglage refusé : valeur numérique entière attendue.' } };\n}\nif (cle === 'intervalle' && (valeur < 2 || valeur > 1440)) {\n    return { payload: { type: 'warn', message: 'Intervalle accepté : 2 à 1440 minutes.' } };\n}\nif (cle === 'duree' && (valeur < 1 || valeur > 120)) {\n    return { payload: { type: 'warn', message: 'Durée acceptée : 1 à 120 minutes.' } };\n}\np[cle] = valeur;\nif (p.duree >= p.intervalle) p.duree = Math.max(1, p.intervalle - 1);\nflow.set('prog', p);\nreturn { payload: { type: 'info', message: 'Programme : ventilation ' + p.duree + ' min toutes les ' + p.intervalle + ' min' } };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 880,
+        "wires": [
+            [
+                "f_alertes"
+            ]
+        ]
+    },
+    {
+        "id": "inj_tick",
+        "type": "inject",
+        "z": "tab_silo",
+        "name": "Toutes les 15 s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "15",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "5",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 960,
+        "wires": [
+            [
+                "f_planif"
+            ]
+        ]
+    },
+    {
+        "id": "f_planif",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Planificateur (mode programmé)",
+        "func": "const mode = flow.get('mode');\nconst p = flow.get('prog');\nif (mode !== 'programme') return [null, null, { payload: 'mode programmé inactif' }];\nconst now = Date.now();\nconst cmd = flow.get('commande');\nconst critique = flow.get('alarme').critique;\nconst sorties = [];\nconst envoyer = (k, v) => { if (cmd[k] !== v) { cmd[k] = v; sorties.push({ topic: 'silo/actionneurs/cmd/' + k, payload: v }); } };\nlet alerte = null;\n\nif (!p.enMarche && now >= p.prochain) {\n    // début d'un cycle\n    p.enMarche = true; p.debut = now; p.prochain = now + p.intervalle * 60000;\n    envoyer('trappe', 'ouverte'); envoyer('ventilateur', 'on');\n    sorties.push({ topic: 'silo/lcd', payload: 'PROGRAMME|Ventilo: ON ' + p.duree + 'min', retain: true });\n    alerte = { payload: { type: 'info', message: 'Cycle programmé : ventilation ON pendant ' + p.duree + ' min' } };\n} else if (p.enMarche && now >= p.debut + p.duree * 60000) {\n    // fin du cycle (sauf si la température est critique)\n    p.enMarche = false;\n    if (!critique) { envoyer('ventilateur', 'off'); envoyer('trappe', 'fermee'); }\n    const reste = Math.max(0, Math.round((p.prochain - now) / 60000));\n    sorties.push({ topic: 'silo/lcd', payload: 'PROGRAMME|Prochain: ' + reste + ' min', retain: true });\n    alerte = { payload: { type: 'info', message: 'Cycle programmé terminé' } };\n}\nflow.set('commande', cmd);\nflow.set('prog', p);\nconst h = new Date(p.prochain).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });\nnode.status({ fill: p.enMarche ? 'green' : 'blue', shape: 'dot', text: p.enMarche ? 'ventilation en cours' : 'prochain ' + h });\nreturn [sorties, alerte, { payload: p.enMarche ? 'ventilation en cours' : h }];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 960,
+        "wires": [
+            [
+                "mqtt_out"
+            ],
+            [
+                "f_alertes"
+            ],
+            [
+                "txt_prog"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_etat",
+        "type": "mqtt in",
+        "z": "tab_silo",
+        "name": "silo/actionneurs/etat",
+        "topic": "silo/actionneurs/etat",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 560,
+        "wires": [
+            [
+                "f_etat"
+            ]
+        ]
+    },
+    {
+        "id": "f_etat",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "État réel des actionneurs",
+        "func": "// L'ESP32 actionneurs publie son état réel après chaque ordre\nconst e = msg.payload || {};\nconst cmd = flow.get('commande') || {};\nObject.assign(cmd, e);\nflow.set('commande', cmd);\nreturn [{ payload: e.trappe }, { payload: e.ventilateur }];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 560,
+        "wires": [
+            [
+                "sw_trappe"
+            ],
+            [
+                "sw_vent"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_status",
+        "type": "mqtt in",
+        "z": "tab_silo",
+        "name": "silo/+/status",
+        "topic": "silo/+/status",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 1100,
+        "wires": [
+            [
+                "f_status"
+            ]
+        ]
+    },
+    {
+        "id": "f_status",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Nœud en ligne / hors ligne",
+        "func": "const noeud = msg.topic.includes('capteurs') ? 'capteurs' : 'actionneurs';\nconst etats = flow.get('noeuds') || {};\nif (etats[noeud] === msg.payload) return null;\netats[noeud] = msg.payload; flow.set('noeuds', etats);\nreturn { payload: msg.payload === 'offline'\n    ? { type: 'danger', message: 'ESP32 ' + noeud + ' hors ligne' }\n    : { type: 'info', message: 'ESP32 ' + noeud + ' en ligne' } };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 1100,
+        "wires": [
+            [
+                "f_alertes"
+            ]
+        ]
+    },
+    {
+        "id": "inj_watch",
+        "type": "inject",
+        "z": "tab_silo",
+        "name": "Toutes les 10 s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "10",
+        "crontab": "",
+        "once": false,
+        "onceDelay": "",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 1160,
+        "wires": [
+            [
+                "f_watch"
+            ]
+        ]
+    },
+    {
+        "id": "f_watch",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Aucune mesure depuis 30 s ?",
+        "func": "const ecart = Date.now() - (flow.get('derniereMesure') || Date.now());\nif (ecart > 30000 && !flow.get('capteursPerdus')) {\n    flow.set('capteursPerdus', true);\n    return { payload: { type: 'danger', message: 'Aucune mesure reçue depuis 30 s' } };\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 1160,
+        "wires": [
+            [
+                "f_alertes"
+            ]
+        ]
+    },
+    {
+        "id": "f_sql_export",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Requête d'export",
+        "func": "msg.topic = 'SELECT horodatage, temperature, humidite, niveau, classe_ia FROM mesures ORDER BY id DESC LIMIT 10000';\nmsg.payload = [];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 1240,
+        "wires": [
+            [
+                "db_export"
+            ]
+        ]
+    },
+    {
+        "id": "db_export",
+        "type": "mysql",
+        "z": "tab_silo",
+        "mydb": "mysqlcfg",
+        "name": "Lire les mesures",
+        "x": 580,
+        "y": 1240,
+        "wires": [
+            [
+                "f_csv"
+            ]
+        ]
+    },
+    {
+        "id": "f_csv",
+        "type": "function",
+        "z": "tab_silo",
+        "name": "Construire le CSV Excel",
+        "func": "// Séparateur « ; » et virgule décimale : format attendu par Excel en français\nconst lignes = (msg.payload || []).slice().reverse();\nconst v = x => (x === null || x === undefined) ? '' : String(x).replace('.', ',');\nconst deux = x => String(x).padStart(2, '0');\nlet csv = '\\uFEFFDate;Heure;Température (°C);Humidité (%);Niveau (%);Classe IA\\r\\n';\nfor (const r of lignes) {\n    const d = new Date(r.horodatage);\n    const date = deux(d.getDate()) + '/' + deux(d.getMonth() + 1) + '/' + d.getFullYear();\n    const heure = deux(d.getHours()) + ':' + deux(d.getMinutes()) + ':' + deux(d.getSeconds());\n    csv += [date, heure, v(r.temperature), v(r.humidite), v(r.niveau), r.classe_ia || ''].join(';') + '\\r\\n';\n}\nconst now = new Date();\nconst nom = 'silo_mesures_' + now.getFullYear() + deux(now.getMonth() + 1) + deux(now.getDate()) + '_' + deux(now.getHours()) + deux(now.getMinutes()) + '.csv';\nreturn [{ payload: csv, filename: nom }, { payload: lignes.length + ' mesures · ' + nom }];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 790,
+        "y": 1240,
+        "wires": [
+            [
+                "ui_dl"
+            ],
+            [
+                "txt_res"
+            ]
+        ]
+    },
+    {
+        "id": "cm0",
+        "type": "comment",
+        "z": "tab_silo",
+        "name": "① Démarrage : réglages par défaut et chargement du modèle IA",
+        "info": "",
+        "x": 330,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "cm1",
+        "type": "comment",
+        "z": "tab_silo",
+        "name": "② Mesure → IA → décision (seuils, mode, sécurité) → MQTT, MySQL, tableau de bord",
+        "info": "",
+        "x": 330,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "cm2",
+        "type": "comment",
+        "z": "tab_silo",
+        "name": "③ Retour d'état de l'ESP32 actionneurs",
+        "info": "",
+        "x": 330,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "cm3",
+        "type": "comment",
+        "z": "tab_silo",
+        "name": "④ Les 3 modes de contrôle : automatique, manuel, programmé",
+        "info": "",
+        "x": 330,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "cm4",
+        "type": "comment",
+        "z": "tab_silo",
+        "name": "⑤ Export Excel",
+        "info": "",
+        "x": 330,
+        "y": 1200,
+        "wires": []
+    },
+    {
+        "id": "cm5",
+        "type": "comment",
+        "z": "tab_silo",
+        "name": "⑥ Surveillance des nœuds ESP32",
+        "info": "",
+        "x": 330,
+        "y": 1060,
+        "wires": []
+    }
+]

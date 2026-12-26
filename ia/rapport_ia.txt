@@ -1,0 +1,77 @@
+Jeu de données : 3000 mesures (2250 entraînement, 750 test)
+Précision sur le jeu de test synthétique : 95.5 %
+
+AVERTISSEMENT : données simulées et labels générés par règles. Ce score ne valide pas les performances sur un silo réel.
+
+Matrice de confusion (lignes = réel, colonnes = prédit) :
+               normal   probleme   critique
+    normal        198         10          0
+  probleme          7        280         13
+  critique          0          4        238
+
+              precision    recall  f1-score   support
+
+      normal       0.97      0.95      0.96       208
+    probleme       0.95      0.93      0.94       300
+    critique       0.95      0.98      0.97       242
+
+    accuracy                           0.95       750
+   macro avg       0.96      0.96      0.96       750
+weighted avg       0.95      0.95      0.95       750
+
+Règles apprises :
+|--- temperature <= 35.0
+|   |--- temperature <= 24.9
+|   |   |--- humidite <= 69.5
+|   |   |   |--- temperature <= 24.2
+|   |   |   |   |--- humidite <= 67.8
+|   |   |   |   |   |--- class: normal
+|   |   |   |   |--- humidite >  67.8
+|   |   |   |   |   |--- class: normal
+|   |   |   |--- temperature >  24.2
+|   |   |   |   |--- class: normal
+|   |   |--- humidite >  69.5
+|   |   |   |--- humidite <= 72.9
+|   |   |   |   |--- humidite <= 70.6
+|   |   |   |   |   |--- class: probleme
+|   |   |   |   |--- humidite >  70.6
+|   |   |   |   |   |--- class: probleme
+|   |   |   |--- humidite >  72.9
+|   |   |   |   |--- humidite <= 74.6
+|   |   |   |   |   |--- class: probleme
+|   |   |   |   |--- humidite >  74.6
+|   |   |   |   |   |--- class: probleme
+|   |--- temperature >  24.9
+|   |   |--- humidite <= 79.6
+|   |   |   |--- temperature <= 34.0
+|   |   |   |   |--- temperature <= 25.8
+|   |   |   |   |   |--- class: probleme
+|   |   |   |   |--- temperature >  25.8
+|   |   |   |   |   |--- class: probleme
+|   |   |   |--- temperature >  34.0
+|   |   |   |   |--- humidite <= 57.9
+|   |   |   |   |   |--- class: probleme
+|   |   |   |   |--- humidite >  57.9
+|   |   |   |   |   |--- class: probleme
+|   |   |--- humidite >  79.6
+|   |   |   |--- temperature <= 30.2
+|   |   |   |   |--- humidite <= 83.4
+|   |   |   |   |   |--- class: probleme
+|   |   |   |   |--- humidite >  83.4
+|   |   |   |   |   |--- class: probleme
+|   |   |   |--- temperature >  30.2
+|   |   |   |   |--- humidite <= 85.0
+|   |   |   |   |   |--- class: critique
+|   |   |   |   |--- humidite >  85.0
+|   |   |   |   |   |--- class: critique
+|--- temperature >  35.0
+|   |--- temperature <= 35.5
+|   |   |--- class: critique
+|   |--- temperature >  35.5
+|   |   |--- temperature <= 36.1
+|   |   |   |--- class: critique
+|   |   |--- temperature >  36.1
+|   |   |   |--- temperature <= 36.5
+|   |   |   |   |--- class: critique
+|   |   |   |--- temperature >  36.5
+|   |   |   |   |--- class: critique

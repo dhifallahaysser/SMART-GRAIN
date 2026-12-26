@@ -1,0 +1,54 @@
+# Projet 19 – Système IoT de surveillance d'un silo de céréales (version Node-RED)
+
+ESP32 capteurs ──MQTT──► Mosquitto ──► **Node-RED** (passerelle + logique + IA + tableau de bord) ──► MySQL
+ESP32 actionneurs ◄──MQTT── Node-RED
+
+## Contenu
+
+| Dossier | Contenu |
+|---|---|
+| `esp32_capteurs/` | Nœud capteurs (DS18B20, DHT22, HC-SR04, LCD). Affiche aussi le mode envoyé par Node-RED (`silo/lcd`). |
+| `esp32_actionneurs/` | Nœud actionneurs (servo, moteur pas à pas, LED RGB, buzzer). |
+| `node-red/flows_silo.json` | Le flow complet à importer dans Node-RED. |
+| `ia/` | `train_ia.py` (entraînement), `modele_ia.json` (modèle), `dataset_silo.csv`, `rapport_ia.txt`. |
+| `base_de_donnees/` | `schema.sql` (installation neuve) et `migration_node_red.sql` (base déjà créée). |
+| `documentation/cablage.html` | Schémas de câblage. |
+| `version1_php_python/` | Ancienne version (script Python + site PHP). Ne pas lancer en même temps que Node-RED. |
+
+## Fonctions
+
+- **3 modes de contrôle** (liste « Mode de contrôle » du tableau de bord) :
+  - *Automatique* : trappe et ventilateur pilotés par les seuils (25 °C, 35 °C, 70 %).
+  - *Manuel* : interrupteurs Trappe et Ventilateur.
+  - *Programmé* : ventilation de M minutes toutes les N minutes (10 et 2 par défaut), message sur le LCD.
+  - Sécurité dans tous les modes : LED et buzzer automatiques, ventilation forcée si T > 35 °C.
+- **IA** : arbre de décision (95 % de précision) qui classe chaque mesure en normal / problème / critique.
+- **Stockage** : chaque mesure (avec sa classe IA) et chaque alerte dans MySQL.
+- **Export Excel** : bouton qui télécharge un CSV (séparateur `;`, virgule décimale).
+- **Surveillance** : alerte si un ESP32 se déconnecte ou si aucune mesure n'arrive pendant 30 s.
+
+## Installation (Windows)
+
+1. **XAMPP** : démarrer Apache et MySQL. Dans phpMyAdmin > Importer :
+   - base déjà créée → `base_de_donnees/migration_node_red.sql`
+   - sinon → `base_de_donnees/schema.sql`
+2. **Mosquitto** démarré, avec `listener 1883` et `allow_anonymous true` dans `mosquitto.conf`.
+3. **Node.js** (version LTS) depuis nodejs.org, puis dans une invite de commandes :
+   ```
+   npm install -g --unsafe-perm node-red
+   node-red
+   ```
+4. Ouvrir http://127.0.0.1:1880 → menu ≡ → **Gérer la palette** → **Installer** :
+   `node-red-dashboard` et `node-red-node-mysql`.
+5. Menu ≡ → **Importer** → choisir `node-red/flows_silo.json` → **Importer** → **Déployer**.
+6. Vérifier le chemin du nœud **modele_ia.json** (double-clic) :
+   `C:\Users\Chokri\Downloads\projet19_silo\ia\modele_ia.json`
+7. Tableau de bord : **http://127.0.0.1:1880/ui**
+
+## Réentraîner l'IA
+
+```
+pip install scikit-learn numpy
+python ia\train_ia.py
+```
+Puis redéployer dans Node-RED (le modèle est rechargé au démarrage du flow).

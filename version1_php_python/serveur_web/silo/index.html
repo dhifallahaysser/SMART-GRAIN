@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Grain Silo – Tableau de bord</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#ffffff; --ink:#2b2a26; --muted:#7a766b; --line:#e4dfd3;
+    --grain:#d9a441; --ok:#2e9e5b; --warn:#e08a1e; --danger:#d23c3c; --blue:#3b6fb6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;background:#2b2a26;color:#fff}
+  header h1{margin:0;font-size:20px;letter-spacing:.5px}
+  header h1 span{color:var(--grain)}
+  .meta{font-size:13px;color:#cfcabd;display:flex;gap:14px;align-items:center}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;background:#888}
+  main{max-width:1200px;margin:0 auto;padding:20px}
+  .status{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:12px;color:#fff;font-weight:600;margin-bottom:18px;transition:background .3s}
+  .status .led{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+  .status.ok{background:var(--ok)} .status.warn{background:var(--warn)} .status.danger{background:var(--danger)}
+  .status small{display:block;font-weight:400;opacity:.9}
+  .grid{display:grid;gap:16px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .value{font-size:34px;font-weight:700}
+  .value small{font-size:16px;color:var(--muted);font-weight:500}
+  .sub{font-size:13px;color:var(--muted);margin-top:4px}
+  .silo-wrap{display:flex;align-items:center;gap:16px}
+  .silo{width:54px;height:90px;border:3px solid #9a9486;border-radius:26px 26px 6px 6px;position:relative;overflow:hidden;background:#f7f5ef}
+  .silo .fill{position:absolute;bottom:0;left:0;right:0;background:var(--grain);transition:height .6s}
+  .charts{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-top:16px}
+  .chart-box{height:220px}
+  .bottom{grid-template-columns:1fr 1fr;margin-top:16px}
+  @media(max-width:800px){.bottom{grid-template-columns:1fr}}
+  .ctrl{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+  .ctrl:last-child{border-bottom:none}
+  .ctrl .name{font-weight:600}
+  .badge{font-size:12px;padding:3px 9px;border-radius:20px;background:#eee;color:#555;margin-left:8px}
+  .badge.on{background:#dff3e6;color:var(--ok)}
+  .btns{display:flex;gap:8px}
+  button{border:none;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:14px}
+  .b-on{background:var(--ok);color:#fff} .b-off{background:#e9e5da;color:var(--ink)}
+  button:disabled{opacity:.5;cursor:wait}
+  .alerts{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}
+  .alerts li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .alerts time{color:var(--muted);font-size:12px;min-width:62px}
+  .tag{width:8px;border-radius:4px;flex-shrink:0}
+  .tag.warn{background:var(--warn)} .tag.danger{background:var(--danger)} .tag.info{background:var(--blue)}
+  .empty{color:var(--muted);font-size:14px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌾 SMART <span>GRAIN SILO</span></h1>
+  <div class="meta">
+    <span><span class="dot" id="connDot"></span><span id="connText">Connexion…</span></span>
+    <span>Mise à jour : <b id="lastUpdate">--:--:--</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="status ok" id="statusBar">
+    <div class="led"></div>
+    <div><span id="statusTitle">État normal</span><small id="statusDetail">Toutes les mesures sont dans les seuils.</small></div>
+  </div>
+
+  <section class="grid kpis">
+    <div class="card">
+      <h3>Température</h3>
+      <div class="value" id="vTemp">--<small> °C</small></div>
+      <div class="sub">Seuil <span id="sTemp"></span> °C · critique <span id="sTempC"></span> °C</div>
+    </div>
+    <div class="card">
+      <h3>Humidité de l'air</h3>
+      <div class="value" id="vHum">--<small> %</small></div>
+      <div class="sub">Critique <span id="sHum"></span> %</div>
+    </div>
+    <div class="card">
+      <h3>Niveau de remplissage</h3>
+      <div class="silo-wrap">
+        <div class="silo"><div class="fill" id="siloFill" style="height:0%"></div></div>
+        <div>
+          <div class="value" id="vLevel">--<small> %</small></div>
+          <div class="sub">HC-SR04 · <span id="levelMsg">—</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Fumée / gaz</h3>
+      <div class="value" id="vFumee">—</div>
+      <div class="sub">MQ-2 · <span id="gazMsg">—</span></div>
+    </div>
+  </section>
+
+  <section class="grid charts">
+    <div class="card"><h3>Température (°C)</h3><div class="chart-box"><canvas id="cTemp"></canvas></div></div>
+    <div class="card"><h3>Humidité (%)</h3><div class="chart-box"><canvas id="cHum"></canvas></div></div>
+    <div class="card"><h3>Niveau (%)</h3><div class="chart-box"><canvas id="cLevel"></canvas></div></div>
+  </section>
+
+  <section class="grid bottom">
+    <div class="card">
+      <h3>Contrôle manuel</h3>
+      <div class="ctrl">
+        <div><span class="name">Trappe de ventilation</span><span class="badge" id="bTrappe">—</span></div>
+        <div class="btns">
+          <button class="b-on" data-act="trappe" data-state="ouverte">Ouvrir</button>
+          <button class="b-off" data-act="trappe" data-state="fermee">Fermer</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div><span class="name">Ventilateur d'aération</span><span class="badge" id="bVent">—</span></div>
+        <div class="btns">
+          <button class="b-on" data-act="ventilateur" data-state="on">Démarrer</button>
+          <button class="b-off" data-act="ventilateur" data-state="off">Arrêter</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Alertes</h3>
+      <ul class="alerts" id="alerts"><li class="empty">Aucune alerte.</li></ul>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== CONFIGURATION ===================== */
+const CONFIG = {
+  API_BASE: location.protocol === "file:" ? "http://localhost/silo/api" : "api",   // API du même serveur, accessible aussi depuis un autre appareil
+  REFRESH_MS: 3000,                        // rafraîchissement (ms)
+  HISTORY_POINTS: 30,                      // points affichés sur les graphiques
+  DEMO_MODE: "auto",                       // "auto" = simulation si l'API ne répond pas, true/false pour forcer
+  SEUILS: { temp: 25, tempCritique: 35, humCritique: 70, niveauPlein: 90, niveauVide: 10 }
+};
+/*  Endpoints attendus :
+    GET  {API_BASE}/latest.php           -> {temperature, humidite, niveau, trappe:"ouverte|fermee", ventilateur:"on|off", horodatage}
+    GET  {API_BASE}/history.php?limit=N  -> [{temperature, humidite, niveau, horodatage}, ...]  (ordre chronologique)
+    POST {API_BASE}/command.php          <- {"actionneur":"trappe|ventilateur", "etat":"ouverte|fermee|on|off"}
+*/
+
+const S = CONFIG.SEUILS;
+let demo = CONFIG.DEMO_MODE === true;
+let lastLevelKey = "", lastStatusKey = "";
+const $ = id => document.getElementById(id);
+$("sTemp").textContent = S.temp; $("sTempC").textContent = S.tempCritique; $("sHum").textContent = S.humCritique;
+
+/* ---------- Graphiques ---------- */
+function makeChart(id, color, min, max, lines = []) {
+  return new Chart($(id), {
+    type: "line",
+    data: { labels: [], datasets: [
+      { data: [], borderColor: color, backgroundColor: color + "22", fill: true, tension: .35, pointRadius: 0, borderWidth: 2 },
+      ...lines.map(l => ({ data: [], borderColor: l.color, borderDash: [5,4], pointRadius: 0, borderWidth: 1.5, fill: false, _seuil: l.v }))
+    ]},
+    options: { animation: false, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { min, max, grid: { color: "#eee" } }, x: { ticks: { maxTicksLimit: 6 }, grid: { display: false } } } }
+  });
+}
+const charts = {
+  temp:  makeChart("cTemp",  "#d9a441", 0, 50,  [{v:S.temp,color:"#e08a1e"},{v:S.tempCritique,color:"#d23c3c"}]),
+  hum:   makeChart("cHum",   "#3b6fb6", 0, 100, [{v:S.humCritique,color:"#d23c3c"}]),
+  level: makeChart("cLevel", "#2e9e5b", 0, 100, [{v:S.niveauPlein,color:"#e08a1e"},{v:S.niveauVide,color:"#e08a1e"}])
+};
+function setChart(chart, labels, values) {
+  chart.data.labels = labels;
+  chart.data.datasets[0].data = values;
+  chart.data.datasets.slice(1).forEach(d => d.data = labels.map(() => d._seuil));
+  chart.update();
+}
+
+/* ---------- Logique des seuils (mêmes règles que la Raspberry Pi) ---------- */
+function evaluate(d) {
+  if (d.fumee === true) return { cls:"danger", title:"DANGER – Fumée ou gaz détecté", detail:"Buzzer + LED rouge, trappe fermée et ventilation arrêtée." };
+  if (d.temperature > S.tempCritique) return { cls:"danger", title:"DANGER – Température critique", detail:"Buzzer + LED rouge activés." };
+  if (d.humidite > S.humCritique)     return { cls:"warn",   title:"Risque de moisissure", detail:"Humidité > " + S.humCritique + " % : ventilation activée." };
+  if (d.temperature > S.temp)         return { cls:"warn",   title:"Échauffement des grains", detail:"Trappe ouverte + ventilateur + LED orange." };
+  if (d.temperature === null || d.humidite === null) return { cls:"warn", title:"Capteur en défaut", detail:"Température ou humidité non mesurée." };
+  return { cls:"ok", title:"État normal", detail:"Toutes les mesures sont dans les seuils." };
+}
+
+/* ---------- Affichage ---------- */
+function render(d, hist) {
+  const val = (v, n) => v === null ? "—" : v.toFixed(n);   // null = capteur en panne
+  $("vTemp").innerHTML  = val(d.temperature, 1) + "<small> °C</small>";
+  $("vHum").innerHTML   = val(d.humidite, 1) + "<small> %</small>";
+  $("vLevel").innerHTML = val(d.niveau, 0) + "<small> %</small>";
+  $("siloFill").style.height = Math.max(0, Math.min(100, d.niveau)) + "%";
+
+  let lvl = "normal", lvlKey = "";
+  if (d.niveau === null) lvl = "capteur en défaut";
+  else if (d.niveau > S.niveauPlein) { lvl = "silo plein"; lvlKey = "plein"; }
+  else if (d.niveau < S.niveauVide) { lvl = "silo presque vide"; lvlKey = "vide"; }
+  $("levelMsg").textContent = lvl;
+  if (lvlKey && lvlKey !== lastLevelKey) addAlert("warn", "Niveau : « " + lvl + " » (" + Math.round(d.niveau) + " %)");
+  lastLevelKey = lvlKey;
+
+  // gaz connu sans état de fumée = préchauffage du MQ-2
+  const gazConnu = typeof d.gaz === "number";
+  $("vFumee").textContent = d.fumee === true ? "DÉTECTÉ" : d.fumee === false ? "Normal" : "—";
+  $("vFumee").style.color = d.fumee === true ? "var(--danger)" : "";
+  $("gazMsg").textContent = !gazConnu ? "capteur absent" : d.fumee === null ? "préchauffage (2 min)" : "signal " + d.gaz + " %";
+
+  const st = evaluate(d);
+  $("statusBar").className = "status " + st.cls;
+  $("statusTitle").textContent = st.title;
+  $("statusDetail").textContent = st.detail;
+  if (st.cls !== "ok" && st.title !== lastStatusKey) addAlert(st.cls, st.title + " (T=" + val(d.temperature, 1) + " °C, H=" + val(d.humidite, 0) + " %)");
+  lastStatusKey = st.cls === "ok" ? "" : st.title;
+
+  setBadge("bTrappe", d.trappe === "ouverte", d.trappe === "ouverte" ? "Ouverte" : "Fermée");
+  setBadge("bVent", d.ventilateur === "on", d.ventilateur === "on" ? "En marche" : "Arrêté");
+
+  const labels = hist.map(h => fmtTime(h.horodatage));
+  setChart(charts.temp,  labels, hist.map(h => h.temperature));
+  setChart(charts.hum,   labels, hist.map(h => h.humidite));
+  setChart(charts.level, labels, hist.map(h => h.niveau));
+
+  $("lastUpdate").textContent = fmtTime(d.horodatage);
+}
+function setBadge(id, on, txt) { const b = $(id); b.textContent = txt; b.className = "badge" + (on ? " on" : ""); }
+function fmtTime(t) { const d = t ? new Date(String(t).replace(" ", "T")) : new Date(); return isNaN(d) ? String(t) : d.toLocaleTimeString("fr-FR"); }
+function setConn(ok, txt) { $("connDot").style.background = ok ? "#2e9e5b" : (demo ? "#e08a1e" : "#d23c3c"); $("connText").textContent = txt; }
+
+function addAlert(type, msg) {
+  const ul = $("alerts");
+  if (ul.querySelector(".empty")) ul.innerHTML = "";
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="tag ${type}"></span><time>${new Date().toLocaleTimeString("fr-FR")}</time><span></span>`;
+  li.lastChild.textContent = msg;
+  ul.prepend(li);
+  while (ul.children.length > 50) ul.lastChild.remove();
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ---------- Mode démo (simulation) ---------- */
+const sim = { t: 22, h: 55, n: 60, trappe: "fermee", ventilateur: "off", hist: [] };
+function simStep() {
+  sim.t += (Math.random() - .45) * 0.8 - (sim.ventilateur === "on" ? 0.35 : 0);
+  sim.h += (Math.random() - .45) * 2   - (sim.ventilateur === "on" ? 0.8 : 0);
+  sim.n += (Math.random() - .5) * 1.5;
+  sim.t = Math.min(45, Math.max(12, sim.t)); sim.h = Math.min(95, Math.max(30, sim.h)); sim.n = Math.min(100, Math.max(0, sim.n));
+  const now = new Date().toISOString();
+  const p = { temperature: sim.t, humidite: sim.h, niveau: sim.n, gaz: 12, fumee: false, horodatage: now };
+  sim.hist.push(p); if (sim.hist.length > CONFIG.HISTORY_POINTS) sim.hist.shift();
+  return { latest: { ...p, trappe: sim.trappe, ventilateur: sim.ventilateur }, hist: sim.hist };
+}
+
+/* ---------- Communication API ---------- */
+async function fetchJSON(url, opts) {
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 4000);
+  try { const r = await fetch(url, { ...opts, signal: ctrl.signal }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); }
+  finally { clearTimeout(to); }
+}
+let lastApiTry = 0;
+async function refresh() {
+  // en mode démo automatique, on réessaie l'API toutes les 10 s pour basculer dès que de vraies données arrivent
+  if (demo && CONFIG.DEMO_MODE === "auto" && Date.now() - lastApiTry > 10000) {
+    lastApiTry = Date.now();
+    try {
+      await fetchJSON(`${CONFIG.API_BASE}/latest.php`);
+      demo = false; addAlert("info", "API disponible : affichage des vraies mesures.");
+    } catch (e) { /* toujours pas de données */ }
+  }
+  if (demo) { const s = simStep(); render(s.latest, s.hist); setConn(false, "Mode démo (simulation)"); return; }
+  try {
+    const [latest, hist] = await Promise.all([
+      fetchJSON(`${CONFIG.API_BASE}/latest.php`),
+      fetchJSON(`${CONFIG.API_BASE}/history.php?limit=${CONFIG.HISTORY_POINTS}`)
+    ]);
+    render(latest, hist);
+    setConn(true, "Connecté à l'API");
+  } catch (e) {
+    if (CONFIG.DEMO_MODE === "auto") { demo = true; lastApiTry = Date.now(); addAlert("info", "Pas encore de mesures : mode démo."); refresh(); }
+    else setConn(false, "API injoignable");
+  }
+}
+async function sendCommand(actionneur, etat, btn) {
+  btn.disabled = true;
+  try {
+    if (demo) { sim[actionneur] = etat; }
+    else await fetchJSON(`${CONFIG.API_BASE}/command.php`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ actionneur, etat })
+    });
+    addAlert("info", `Commande manuelle : ${actionneur} → ${etat}`);
+    toast("Commande envoyée ✔");
+    refresh();
+  } catch (e) { toast("Échec de la commande : " + e.message); }
+  finally { btn.disabled = false; }
+}
+document.querySelectorAll("button[data-act]").forEach(b =>
+  b.addEventListener("click", () => sendCommand(b.dataset.act, b.dataset.state, b)));
+
+refresh();
+setInterval(refresh, CONFIG.REFRESH_MS);
+</script>
+</body>
+</html>

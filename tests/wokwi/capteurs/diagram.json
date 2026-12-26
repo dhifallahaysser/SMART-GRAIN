@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "author": "Smart Grain Silo",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "capteurs",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "temperature",
+      "top": -60,
+      "left": -190,
+      "attrs": {
+        "temperature": "22",
+        "deviceID": "010203040506"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_ds18b20",
+      "top": 120,
+      "left": -120,
+      "attrs": {
+        "value": "4700"
+      }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "humidite",
+      "top": 170,
+      "left": -200,
+      "attrs": {
+        "temperature": "22",
+        "humidity": "55"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "niveau",
+      "top": -60,
+      "left": 170,
+      "attrs": {
+        "distance": "92"
+      }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "ecran",
+      "top": 130,
+      "left": 160,
+      "attrs": {
+        "pins": "i2c"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "capteurs:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "capteurs:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "temperature:VCC",
+      "capteurs:3V3",
+      "red",
+      []
+    ],
+    [
+      "temperature:GND",
+      "capteurs:GND.1",
+      "black",
+      []
+    ],
+    [
+      "temperature:DQ",
+      "capteurs:4",
+      "green",
+      []
+    ],
+    [
+      "r_ds18b20:1",
+      "capteurs:4",
+      "green",
+      []
+    ],
+    [
+      "r_ds18b20:2",
+      "capteurs:3V3",
+      "red",
+      []
+    ],
+    [
+      "humidite:VCC",
+      "capteurs:3V3",
+      "red",
+      []
+    ],
+    [
+      "humidite:GND",
+      "capteurs:GND.1",
+      "black",
+      []
+    ],
+    [
+      "humidite:SDA",
+      "capteurs:15",
+      "blue",
+      []
+    ],
+    [
+      "niveau:VCC",
+      "capteurs:5V",
+      "red",
+      []
+    ],
+    [
+      "niveau:GND",
+      "capteurs:GND.2",
+      "black",
+      []
+    ],
+    [
+      "niveau:TRIG",
+      "capteurs:5",
+      "orange",
+      []
+    ],
+    [
+      "niveau:ECHO",
+      "capteurs:18",
+      "purple",
+      []
+    ],
+    [
+      "ecran:VCC",
+      "capteurs:5V",
+      "red",
+      []
+    ],
+    [
+      "ecran:GND",
+      "capteurs:GND.2",
+      "black",
+      []
+    ],
+    [
+      "ecran:SDA",
+      "capteurs:21",
+      "blue",
+      []
+    ],
+    [
+      "ecran:SCL",
+      "capteurs:22",
+      "gold",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

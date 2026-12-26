@@ -1,0 +1,10 @@
+// À fusionner dans settings.js. Générer le hash avec : node-red admin hash-pw
+// Définir NODERED_ADMIN_HASH avec le hash bcrypt. Aucun mot de passe en clair.
+adminAuth: {
+    type: "credentials",
+    users: [{
+        username: process.env.NODERED_ADMIN_USER || "admin",
+        password: process.env.NODERED_ADMIN_HASH,
+        permissions: "*"
+    }]
+},

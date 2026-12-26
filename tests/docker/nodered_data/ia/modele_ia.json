@@ -1,0 +1,163 @@
+{
+ "nom": "Arbre de décision – état du silo",
+ "variables": [
+  "temperature",
+  "humidite"
+ ],
+ "classes": [
+  "normal",
+  "probleme",
+  "critique"
+ ],
+ "precision": 0.9547,
+ "source_donnees": "synthetiques_regles",
+ "avertissement": "Score de test sur données synthétiques; ne représente pas une précision terrain.",
+ "arbre": {
+  "variable": "temperature",
+  "seuil": 34.95,
+  "gauche": {
+   "variable": "temperature",
+   "seuil": 24.95,
+   "gauche": {
+    "variable": "humidite",
+    "seuil": 69.45,
+    "gauche": {
+     "variable": "temperature",
+     "seuil": 24.25,
+     "gauche": {
+      "variable": "humidite",
+      "seuil": 67.75,
+      "gauche": {
+       "classe": "normal",
+       "proba": 0.993
+      },
+      "droite": {
+       "classe": "normal",
+       "proba": 0.69
+      }
+     },
+     "droite": {
+      "classe": "normal",
+      "proba": 0.641
+     }
+    },
+    "droite": {
+     "variable": "humidite",
+     "seuil": 72.85,
+     "gauche": {
+      "variable": "humidite",
+      "seuil": 70.65,
+      "gauche": {
+       "classe": "probleme",
+       "proba": 0.583
+      },
+      "droite": {
+       "classe": "probleme",
+       "proba": 0.794
+      }
+     },
+     "droite": {
+      "variable": "humidite",
+      "seuil": 74.65,
+      "gauche": {
+       "classe": "probleme",
+       "proba": 0.913
+      },
+      "droite": {
+       "classe": "probleme",
+       "proba": 1.0
+      }
+     }
+    }
+   },
+   "droite": {
+    "variable": "humidite",
+    "seuil": 79.65,
+    "gauche": {
+     "variable": "temperature",
+     "seuil": 33.95,
+     "gauche": {
+      "variable": "temperature",
+      "seuil": 25.75,
+      "gauche": {
+       "classe": "probleme",
+       "proba": 0.787
+      },
+      "droite": {
+       "classe": "probleme",
+       "proba": 0.99
+      }
+     },
+     "droite": {
+      "variable": "humidite",
+      "seuil": 57.85,
+      "gauche": {
+       "classe": "probleme",
+       "proba": 0.682
+      },
+      "droite": {
+       "classe": "probleme",
+       "proba": 0.85
+      }
+     }
+    },
+    "droite": {
+     "variable": "temperature",
+     "seuil": 30.15,
+     "gauche": {
+      "variable": "humidite",
+      "seuil": 83.4,
+      "gauche": {
+       "classe": "probleme",
+       "proba": 0.85
+      },
+      "droite": {
+       "classe": "probleme",
+       "proba": 1.0
+      }
+     },
+     "droite": {
+      "variable": "humidite",
+      "seuil": 85.0,
+      "gauche": {
+       "classe": "critique",
+       "proba": 0.838
+      },
+      "droite": {
+       "classe": "critique",
+       "proba": 0.974
+      }
+     }
+    }
+   }
+  },
+  "droite": {
+   "variable": "temperature",
+   "seuil": 35.55,
+   "gauche": {
+    "classe": "critique",
+    "proba": 0.667
+   },
+   "droite": {
+    "variable": "temperature",
+    "seuil": 36.15,
+    "gauche": {
+     "classe": "critique",
+     "proba": 0.917
+    },
+    "droite": {
+     "variable": "temperature",
+     "seuil": 36.55,
+     "gauche": {
+      "classe": "critique",
+      "proba": 0.964
+     },
+     "droite": {
+      "classe": "critique",
+      "proba": 1.0
+     }
+    }
+   }
+  }
+ }
+}

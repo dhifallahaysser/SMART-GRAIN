@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "author": "Smart Grain Silo",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "actionneurs",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "trappe",
+      "top": -120,
+      "left": 200,
+      "attrs": {
+        "horn": "single"
+      }
+    },
+    {
+      "type": "wokwi-a4988",
+      "id": "driver",
+      "top": 60,
+      "left": 180,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-stepper-motor",
+      "id": "ventilateur",
+      "top": 20,
+      "left": 310,
+      "attrs": {
+        "size": "17",
+        "arrow": "orange",
+        "display": "angle"
+      }
+    },
+    {
+      "type": "wokwi-rgb-led",
+      "id": "led",
+      "top": -90,
+      "left": -100,
+      "attrs": {
+        "common": "cathode"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_rouge",
+      "top": 20,
+      "left": -140,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_vert",
+      "top": 50,
+      "left": -140,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_bleu",
+      "top": 80,
+      "left": -140,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 150,
+      "left": -120,
+      "attrs": {
+        "volume": "0.1"
+      }
+    },
+    {
+      "type": "wokwi-logic-analyzer",
+      "id": "mesure",
+      "top": 240,
+      "left": 210,
+      "attrs": {
+        "channelNames": "servo,step,enable,rouge,vert,bleu,buzzer,libre",
+        "bufferSize": "3000000"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "actionneurs:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "actionneurs:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "trappe:PWM",
+      "actionneurs:19",
+      "orange",
+      []
+    ],
+    [
+      "trappe:V+",
+      "actionneurs:5V",
+      "red",
+      []
+    ],
+    [
+      "trappe:GND",
+      "actionneurs:GND.2",
+      "black",
+      []
+    ],
+    [
+      "driver:STEP",
+      "actionneurs:26",
+      "green",
+      []
+    ],
+    [
+      "driver:DIR",
+      "actionneurs:27",
+      "blue",
+      []
+    ],
+    [
+      "driver:ENABLE",
+      "actionneurs:14",
+      "gold",
+      []
+    ],
+    [
+      "driver:RESET",
+      "driver:SLEEP",
+      "green",
+      []
+    ],
+    [
+      "driver:VDD",
+      "actionneurs:3V3",
+      "red",
+      []
+    ],
+    [
+      "driver:GND.1",
+      "actionneurs:GND.1",
+      "black",
+      []
+    ],
+    [
+      "driver:1B",
+      "ventilateur:B-",
+      "green",
+      []
+    ],
+    [
+      "driver:1A",
+      "ventilateur:B+",
+      "green",
+      []
+    ],
+    [
+      "driver:2A",
+      "ventilateur:A+",
+      "green",
+      []
+    ],
+    [
+      "driver:2B",
+      "ventilateur:A-",
+      "green",
+      []
+    ],
+    [
+      "actionneurs:25",
+      "r_rouge:1",
+      "red",
+      []
+    ],
+    [
+      "r_rouge:2",
+      "led:R",
+      "red",
+      []
+    ],
+    [
+      "actionneurs:33",
+      "r_vert:1",
+      "green",
+      []
+    ],
+    [
+      "r_vert:2",
+      "led:G",
+      "green",
+      []
+    ],
+    [
+      "actionneurs:32",
+      "r_bleu:1",
+      "blue",
+      []
+    ],
+    [
+      "r_bleu:2",
+      "led:B",
+      "blue",
+      []
+    ],
+    [
+      "led:COM",
+      "actionneurs:GND.1",
+      "black",
+      []
+    ],
+    [
+      "buzzer:2",
+      "actionneurs:13",
+      "red",
+      []
+    ],
+    [
+      "buzzer:1",
+      "actionneurs:GND.1",
+      "black",
+      []
+    ],
+    [
+      "actionneurs:19",
+      "mesure:D0",
+      "gray",
+      []
+    ],
+    [
+      "actionneurs:26",
+      "mesure:D1",
+      "gray",
+      []
+    ],
+    [
+      "actionneurs:14",
+      "mesure:D2",
+      "gray",
+      []
+    ],
+    [
+      "actionneurs:25",
+      "mesure:D3",
+      "gray",
+      []
+    ],
+    [
+      "actionneurs:33",
+      "mesure:D4",
+      "gray",
+      []
+    ],
+    [
+      "actionneurs:32",
+      "mesure:D5",
+      "gray",
+      []
+    ],
+    [
+      "actionneurs:13",
+      "mesure:D6",
+      "gray",
+      []
+    ],
+    [
+      "mesure:GND",
+      "actionneurs:GND.2",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

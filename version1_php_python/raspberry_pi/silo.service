@@ -1,0 +1,21 @@
+# Démarrage automatique du nœud central au boot de la Raspberry Pi
+# Installation :
+#   sudo cp silo.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now silo
+#   journalctl -u silo -f        (voir les logs en direct)
+
+[Unit]
+Description=Smart Grain Silo - noeud central
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/silo
+ExecStart=/usr/bin/python3 /home/pi/silo/silo_central.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

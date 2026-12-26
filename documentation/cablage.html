@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câblage Smart Grain Silo</title>
+<meta name="claude:search" content="Schémas de câblage des deux nœuds ESP32 d'un système IoT de surveillance de silo à grains : capteurs BME/BMP280, MQ-2, HC-SR04 et écran LCD I2C, puis servomoteur, moteur pas à pas avec driver A4988, LED RGB et buzzer. Présenté comme une planche de dessin technique avec cartouche, tableaux de brochage et précautions d'alimentation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: précis, calme, document d'atelier qu'on imprime pour la soutenance.
+   IDEA: une planche de dessin électronique avec cartouche, comme en bureau d'études.
+   PICTURE: deux schémas de câblage dessinés en SVG, fils signal, symboles masse et alimentation.
+   COLOUR and TYPE: blanc, encre vert-noir, vert PCB pour l'ESP32, rouge 5V, orange 3V3, violet 12V ; IBM Plex Sans + Plex Mono pour les broches.
+   LAYOUT: cartouche en tête, chaque nœud = schéma pleine largeur puis tableau de brochage, précautions en fin. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1412);--ink:light-dark(#16201b,#e4ebe7);--mut:light-dark(#5b6862,#9aa8a1);--line:light-dark(#d7ddd9,#2a3531);--pcb:light-dark(#0d5c45,#1f8a68);--pcbink:#eaf6f0;--comp:light-dark(#f3f6f4,#18201d);--p5:light-dark(#d62839,#ff6b78);--p3:light-dark(#d06a00,#ffa64d);--p12:light-dark(#7b3fa0,#c595e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+p{max-width:70ch}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",monospace;font-size:.92em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:28px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:24px}
+.head h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+.head p{margin:12px 0 0;color:var(--mut)}
+.cart{border:2px solid var(--ink);display:grid;grid-template-columns:auto minmax(0,1fr);font-size:14px}
+.cart div{padding:7px 10px;border-bottom:1px solid var(--line)}
+.cart div:nth-child(odd){color:var(--mut);border-right:1px solid var(--line)}
+.cart div:nth-last-child(-n+2){border-bottom:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:14px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:22px;height:3px;border-radius:2px;display:inline-block}
+@media(max-width:760px){.head{grid-template-columns:1fr}}
+</style>
+<header class="band">
+  <div class="head">
+    <div>
+      <h1>Câblage des deux nœuds ESP32</h1>
+      <p>Schémas du projet Smart Grain Silo, alignés broche pour broche sur les programmes <code>esp32_capteurs.ino</code> et <code>esp32_actionneurs.ino</code>. Les symboles 3V3, 5V et masse se relient tous au même point d'alimentation de leur nom.</p>
+    </div>
+    <div class="cart" aria-label="Cartouche">
+      <div>Projet</div><div>19 · Silo de céréales IoT</div>
+      <div>Planche</div><div>Câblage nœuds 1 et 2</div>
+      <div>Carte</div><div>ESP32 DevKit V1 (30 broches)</div>
+      <div>Logique</div><div>3,3 V · ne jamais injecter 5 V sur un GPIO</div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--ink)"></i>signal / masse</span>
+    <span><i style="background:var(--p3)"></i>3V3 (sortie ESP32)</span>
+    <span><i style="background:var(--p5)"></i>5V</span>
+    <span><i style="background:var(--p12)"></i>12V moteur</span>
+  </div>
+</header>
+
+<style>
+.sheet{border:1px solid var(--line);border-radius:12px;padding:12px;margin:18px 0 8px;background:var(--bg)}
+.sheet svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.hint{display:none;font-size:13px;color:var(--mut)}
+@media(max-width:800px){.hint{display:block}}
+svg .w{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg .res{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+svg .dot{fill:currentColor}
+svg .gnd line{stroke:currentColor;stroke-width:2;stroke-linecap:round}
+svg .flag line{stroke-width:2.4;stroke-linecap:round}
+svg .flag text{font:600 12px "IBM Plex Mono",monospace}
+svg .p5 line{stroke:var(--p5)} svg .p5 text{fill:var(--p5)}
+svg .p3 line{stroke:var(--p3)} svg .p3 text{fill:var(--p3)}
+svg .p12 line{stroke:var(--p12)} svg .p12 text{fill:var(--p12)}
+svg .comp{fill:var(--comp);stroke:currentColor;stroke-width:1.6}
+svg .later{stroke-dasharray:6 4}
+svg .drv{fill:light-dark(#e7eef8,#172233);stroke:currentColor;stroke-width:1.6}
+svg .mcu{fill:var(--pcb);stroke:none}
+svg .chip{fill:light-dark(#0a3f30,#145a45);stroke:#8fd3b6;stroke-width:1}
+svg .mcut{fill:var(--pcbink);font:700 13px "IBM Plex Mono",monospace}
+svg .mcus{fill:#bfe6d4;font:600 12px "IBM Plex Sans",sans-serif}
+svg .mpin{fill:var(--pcbink);font:500 12px "IBM Plex Mono",monospace}
+svg .ttl{fill:currentColor;font:700 15px "IBM Plex Sans",sans-serif}
+svg .sub{fill:var(--mut);font:400 12px "IBM Plex Sans",sans-serif}
+svg .pin{fill:currentColor;font:500 11.5px "IBM Plex Mono",monospace}
+svg .lbl{fill:currentColor;font:600 12px "IBM Plex Sans",sans-serif}
+svg .sig{fill:var(--mut);font:italic 400 11.5px "IBM Plex Sans",sans-serif}
+svg .note{fill:var(--p5);font:600 12px "IBM Plex Sans",sans-serif}
+svg .motor{fill:var(--comp);stroke:currentColor;stroke-width:2}
+svg .lr{stroke:#e0303a} svg .lg{stroke:#1e9e55} svg .lb{stroke:#2f6fd6}
+svg .la{stroke:#c2410c;fill:#c2410c} svg .lb2{stroke:#2563eb;fill:#2563eb}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td:nth-child(2),td:nth-child(3){font-family:"IBM Plex Mono",monospace;font-size:.92em;white-space:nowrap}
+.warn{color:var(--p5);font-weight:600}
+</style>
+<section class="band" id="noeud-capteurs">
+  <h2>Nœud 1 · Capteurs</h2>
+  <p>Température, humidité de l'air (si le module est un BME280), fumée, niveau de remplissage et affichage local. Toutes les masses sont communes.</p>
+  <figure>
+    <div class="sheet scroll"><svg viewBox="0 0 960 580" role="img" aria-label="Schéma de câblage du nœud capteurs : BME/BMP280 sur GPIO32 et 33, MQ-2 sur GPIO34 avec pont diviseur, LCD I2C sur GPIO21 et 22, HC-SR04 sur GPIO5 et 18 avec pont diviseur."><rect class="mcu" x="400" y="80" width="160" height="480" rx="10"/><rect class="chip" x="446.0" y="96" width="68" height="44" rx="4"/><text class="mcut" x="480.0" y="123" text-anchor="middle">ESP32</text><text class="mcus" x="480.0" y="546" text-anchor="middle">Nœud capteurs</text><line class="w" x1="390" y1="120" x2="400" y2="120"/><text class="mpin" x="408" y="124">3V3</text><line class="w" x1="390" y1="200" x2="400" y2="200"/><text class="mpin" x="408" y="204">GPIO34</text><line class="w" x1="390" y1="370" x2="400" y2="370"/><text class="mpin" x="408" y="374">GND</text><line class="w" x1="560" y1="120" x2="570" y2="120"/><text class="mpin" x="552" y="124" text-anchor="end">VIN</text><line class="w" x1="560" y1="170" x2="570" y2="170"/><text class="mpin" x="552" y="174" text-anchor="end">GPIO21</text><line class="w" x1="560" y1="200" x2="570" y2="200"/><text class="mpin" x="552" y="204" text-anchor="end">GPIO22</text><line class="w" x1="560" y1="300" x2="570" y2="300"/><text class="mpin" x="552" y="304" text-anchor="end">GPIO5</text><line class="w" x1="560" y1="340" x2="570" y2="340"/><text class="mpin" x="552" y="344" text-anchor="end">GPIO18</text><line class="w" x1="560" y1="370" x2="570" y2="370"/><text class="mpin" x="552" y="374" text-anchor="end">GND</text><rect class="comp" x="60" y="80" width="160" height="100" rx="8"/><text class="ttl" x="140" y="126" text-anchor="middle">MQ-2</text><text class="sub" x="140" y="144" text-anchor="middle">fumée / gaz</text><line class="w" x1="50" y1="100" x2="60" y2="100"/><text class="pin" x="67" y="104">VCC</text><line class="w" x1="50" y1="160" x2="60" y2="160"/><text class="pin" x="67" y="164">GND</text><line class="w" x1="220" y1="130" x2="230" y2="130"/><text class="pin" x="213" y="134" text-anchor="end">AO</text><polyline class="w" points="50,100 35,100"/><g class="flag p5"><line x1="35" y1="100" x2="35" y2="84"/><line x1="26" y1="84" x2="44" y2="84"/><text x="35" y="78" text-anchor="middle">5V</text></g><polyline class="w" points="50,160 35,160 35,170"/><g class="gnd"><line x1="35" y1="170" x2="35" y2="180"/><line x1="25" y1="180" x2="45" y2="180"/><line x1="29" y1="184" x2="41" y2="184"/><line x1="33" y1="188" x2="37" y2="188"/></g><polyline class="w" points="230,130 244,130"/><polyline class="res" points="244,130 247,124 253,136 259,124 265,136 271,124 277,136 280,130"/><text class="lbl" x="262" y="117" text-anchor="middle">10 kΩ</text><polyline class="w" points="280,130 340,130 340,200 390,200"/><circle class="dot" cx="305" cy="130" r="3.5"/><polyline class="w" points="305,130 305,148"/><polyline class="res" points="305,148 299,151 311,157 299,163 311,169 299,175 311,181 305,184"/><text class="lbl" x="292" y="170" text-anchor="end">20 kΩ</text><polyline class="w" points="305,184 305,200"/><g class="gnd"><line x1="305" y1="200" x2="305" y2="210"/><line x1="295" y1="210" x2="315" y2="210"/><line x1="299" y1="214" x2="311" y2="214"/><line x1="303" y1="218" x2="307" y2="218"/></g><text class="note" x="215" y="236" text-anchor="middle">pont diviseur : 5 V → 3,3 V</text><polyline class="w" points="390,120 370,120"/><g class="flag p3"><line x1="370" y1="120" x2="370" y2="104"/><line x1="361" y1="104" x2="379" y2="104"/><text x="370" y="98" text-anchor="middle">3V3</text></g><polyline class="w" points="390,370 372,370 372,380"/><g class="gnd"><line x1="372" y1="380" x2="372" y2="390"/><line x1="362" y1="390" x2="382" y2="390"/><line x1="366" y1="394" x2="378" y2="394"/><line x1="370" y1="398" x2="374" y2="398"/></g><polyline class="w" points="570,120 592,120"/><g class="flag p5"><line x1="592" y1="120" x2="592" y2="104"/><line x1="583" y1="104" x2="601" y2="104"/><text x="592" y="98" text-anchor="middle">5V</text></g><polyline class="w" points="570,370 590,370 590,380"/><g class="gnd"><line x1="590" y1="380" x2="590" y2="390"/><line x1="580" y1="390" x2="600" y2="390"/><line x1="584" y1="394" x2="596" y2="394"/><line x1="588" y1="398" x2="592" y2="398"/></g><rect class="comp" x="740" y="80" width="160" height="150" rx="8"/><text class="ttl" x="820.0" y="155.0" text-anchor="middle">LCD 16×2</text><text class="sub" x="820.0" y="173.0" text-anchor="middle">module I2C</text><line class="w" x1="730" y1="170" x2="740" y2="170"/><text class="pin" x="747" y="174">SDA</text><line class="w" x1="730" y1="200" x2="740" y2="200"/><text class="pin" x="747" y="204">SCL</text><line class="w" x1="900" y1="110" x2="910" y2="110"/><text class="pin" x="893" y="114" text-anchor="end">VCC</text><line class="w" x1="900" y1="200" x2="910" y2="200"/><text class="pin" x="893" y="204" text-anchor="end">GND</text><polyline class="w" points="730,170 570,170"/><polyline class="w" points="730,200 570,200"/><text class="sig" x="655" y="162" text-anchor="middle">I2C</text><polyline class="w" points="910,110 925,110"/><g class="flag p5"><line x1="925" y1="110" x2="925" y2="94"/><line x1="916" y1="94" x2="934" y2="94"/><text x="925" y="88" text-anchor="middle">5V</text></g><polyline class="w" points="910,200 925,200 925,210"/><g class="gnd"><line x1="925" y1="210" x2="925" y2="220"/><line x1="915" y1="220" x2="935" y2="220"/><line x1="919" y1="224" x2="931" y2="224"/><line x1="923" y1="228" x2="927" y2="228"/></g><rect class="comp" x="740" y="280" width="160" height="110" rx="8"/><text class="ttl" x="820.0" y="335.0" text-anchor="middle">HC-SR04</text><text class="sub" x="820.0" y="353.0" text-anchor="middle">niveau</text><line class="w" x1="730" y1="300" x2="740" y2="300"/><text class="pin" x="747" y="304">TRIG</text><line class="w" x1="730" y1="340" x2="740" y2="340"/><text class="pin" x="747" y="344">ECHO</text><line class="w" x1="900" y1="300" x2="910" y2="300"/><text class="pin" x="893" y="304" text-anchor="end">VCC</text><line class="w" x1="900" y1="360" x2="910" y2="360"/><text class="pin" x="893" y="364" text-anchor="end">GND</text><polyline class="w" points="730,300 570,300"/><polyline class="w" points="730,340 722,340"/><polyline class="res" points="722,340 719.0,334 713.0,346 707.0,334 701.0,346 695.0,334 689.0,346 686,340"/><text class="lbl" x="704.0" y="330" text-anchor="middle">1 kΩ</text><polyline class="w" points="686,340 570,340"/><circle class="dot" cx="640" cy="340" r="3.5"/><polyline class="w" points="640,340 640,352"/><polyline class="res" points="640,352 634,355.0 646,361.0 634,367.0 646,373.0 634,379.0 646,385.0 640,388"/><text class="lbl" x="652" y="374.0">2 kΩ</text><polyline class="w" points="640,388 640,398"/><g class="gnd"><line x1="640" y1="398" x2="640" y2="408"/><line x1="630" y1="408" x2="650" y2="408"/><line x1="634" y1="412" x2="646" y2="412"/><line x1="638" y1="416" x2="642" y2="416"/></g><polyline class="w" points="910,300 925,300"/><g class="flag p5"><line x1="925" y1="300" x2="925" y2="284"/><line x1="916" y1="284" x2="934" y2="284"/><text x="925" y="278" text-anchor="middle">5V</text></g><polyline class="w" points="910,360 925,360 925,370"/><g class="gnd"><line x1="925" y1="370" x2="925" y2="380"/><line x1="915" y1="380" x2="935" y2="380"/><line x1="919" y1="384" x2="931" y2="384"/><line x1="923" y1="388" x2="927" y2="388"/></g><text class="note" x="700" y="440" text-anchor="middle">pont diviseur : 5 V → 3,3 V</text><rect class="comp" x="60" y="410" width="160" height="150" rx="8"/><text class="ttl" x="140" y="438" text-anchor="middle">BME/BMP280</text><text class="sub" x="140" y="530" text-anchor="middle">température air</text><text class="sub" x="140" y="546" text-anchor="middle">+ humidité si BME</text><line class="w" x1="50" y1="440" x2="60" y2="440"/><text class="pin" x="67" y="444">VCC</text><line class="w" x1="50" y1="465" x2="60" y2="465"/><text class="pin" x="67" y="469">CSB</text><line class="w" x1="50" y1="490" x2="60" y2="490"/><text class="pin" x="67" y="494">GND</text><line class="w" x1="50" y1="515" x2="60" y2="515"/><text class="pin" x="67" y="519">SDO</text><line class="w" x1="220" y1="465" x2="230" y2="465"/><text class="pin" x="213" y="469" text-anchor="end">SDA</text><line class="w" x1="220" y1="495" x2="230" y2="495"/><text class="pin" x="213" y="499" text-anchor="end">SCL</text><line class="w" x1="390" y1="465" x2="400" y2="465"/><text class="mpin" x="408" y="469">GPIO32</text><line class="w" x1="390" y1="495" x2="400" y2="495"/><text class="mpin" x="408" y="499">GPIO33</text><polyline class="w" points="50,440 35,440"/><polyline class="w" points="50,465 35,465 35,440"/><circle class="dot" cx="35" cy="440" r="3.5"/><g class="flag p3"><line x1="35" y1="440" x2="35" y2="424"/><line x1="26" y1="424" x2="44" y2="424"/><text x="35" y="418" text-anchor="middle">3V3</text></g><polyline class="w" points="50,490 35,490 35,525"/><polyline class="w" points="50,515 35,515"/><circle class="dot" cx="35" cy="515" r="3.5"/><g class="gnd"><line x1="35" y1="525" x2="35" y2="535"/><line x1="25" y1="535" x2="45" y2="535"/><line x1="29" y1="539" x2="41" y2="539"/><line x1="33" y1="543" x2="37" y2="543"/></g><polyline class="w" points="230,465 390,465"/><polyline class="w" points="230,495 390,495"/><text class="sig" x="310" y="457" text-anchor="middle">I2C n° 2</text><text class="note" x="310" y="520" text-anchor="middle">3V3 seulement, jamais 5V</text></svg></div>
+    <p class="hint">Faites glisser le schéma de côté pour le voir en entier.</p>
+    <figcaption>Le BME/BMP280 est alimenté en 3V3 ; le LCD, le HC-SR04 et le MQ-2 en 5V. L'ECHO du HC-SR04 passe par un pont diviseur avant le GPIO18. La sortie AO du MQ-2 passe aussi par un pont diviseur avant le GPIO34.</figcaption>
+  </figure>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Composant</th><th>Broche composant</th><th>Broche ESP32</th><th>Remarque</th></tr></thead>
+    <tbody>
+      <tr><td>BME/BMP280</td><td>VCC · GND · SDA · SCL · CSB · SDO</td><td>3V3 · GND · GPIO32 · GPIO33 · 3V3 · GND</td><td>Jamais sur le 5V. Mesure la température de l'air. Seul le BME280 mesure aussi l'humidité.</td></tr>
+      <tr><td>MQ-2</td><td>VCC · GND · AO · DO</td><td>VIN · GND · GPIO34 · non branché</td><td class="warn">AO → 10 kΩ → GPIO34, et 20 kΩ de GPIO34 vers GND (deux 10 kΩ en série conviennent). Préchauffage de 2 min dans l'air propre à chaque démarrage.</td></tr>
+      <tr><td>LCD 16×2 I2C</td><td>VCC · GND · SDA · SCL</td><td>VIN · GND · GPIO21 · GPIO22</td><td>Modèle et adresse reconnus automatiquement : Grove LCD RGB (fils jaune = SCL, blanc = SDA, rouge = VCC, noir = GND) ou module PCF8574 à vis bleue de contraste.</td></tr>
+      <tr><td>HC-SR04</td><td>VCC · TRIG · ECHO · GND</td><td>VIN · GPIO5 · GPIO18 · GND</td><td class="warn">ECHO → 1 kΩ → GPIO18, et 2 kΩ de GPIO18 vers GND (5 V ramené à 3,3 V).</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="band" id="noeud-actionneurs">
+  <h2>Nœud 2 · Actionneurs</h2>
+  <p>Trappe de ventilation, ventilateur d'aération, signalisation lumineuse et alarme. Le servo et le moteur ont leur propre alimentation : l'ESP32 ne fournit que les signaux.</p>
+  <figure>
+    <div class="sheet scroll"><svg viewBox="0 0 1140 490" role="img" aria-label="Schéma de câblage du nœud actionneurs : LED RGB sur GPIO25, 33 et 32, buzzer sur GPIO13, servo sur GPIO19, driver A4988 sur GPIO26, 27 et 14 pilotant le moteur pas à pas."><rect class="mcu" x="400" y="40" width="160" height="410" rx="10"/><rect class="chip" x="446.0" y="56" width="68" height="44" rx="4"/><text class="mcut" x="480.0" y="83" text-anchor="middle">ESP32</text><text class="mcus" x="480.0" y="436" text-anchor="middle">Nœud actionneurs</text><line class="w" x1="390" y1="150" x2="400" y2="150"/><text class="mpin" x="408" y="154">GPIO25</text><line class="w" x1="390" y1="190" x2="400" y2="190"/><text class="mpin" x="408" y="194">GPIO33</text><line class="w" x1="390" y1="230" x2="400" y2="230"/><text class="mpin" x="408" y="234">GPIO32</text><line class="w" x1="390" y1="330" x2="400" y2="330"/><text class="mpin" x="408" y="334">GPIO13</text><line class="w" x1="390" y1="410" x2="400" y2="410"/><text class="mpin" x="408" y="414">GND</text><line class="w" x1="560" y1="120" x2="570" y2="120"/><text class="mpin" x="552" y="124" text-anchor="end">GPIO19</text><line class="w" x1="560" y1="230" x2="570" y2="230"/><text class="mpin" x="552" y="234" text-anchor="end">GPIO26</text><line class="w" x1="560" y1="260" x2="570" y2="260"/><text class="mpin" x="552" y="264" text-anchor="end">GPIO27</text><line class="w" x1="560" y1="290" x2="570" y2="290"/><text class="mpin" x="552" y="294" text-anchor="end">GPIO14</text><line class="w" x1="560" y1="350" x2="570" y2="350"/><text class="mpin" x="552" y="354" text-anchor="end">3V3</text><line class="w" x1="560" y1="410" x2="570" y2="410"/><text class="mpin" x="552" y="414" text-anchor="end">GND</text><rect class="comp" x="60" y="120" width="140" height="140" rx="8"/><text class="ttl" x="130.0" y="190.0" text-anchor="middle">LED RGB</text><text class="sub" x="130.0" y="208.0" text-anchor="middle">cathode commune</text><line class="w" x1="200" y1="150" x2="210" y2="150"/><text class="pin" x="193" y="154" text-anchor="end">R</text><line class="w" x1="200" y1="190" x2="210" y2="190"/><text class="pin" x="193" y="194" text-anchor="end">G</text><line class="w" x1="200" y1="230" x2="210" y2="230"/><text class="pin" x="193" y="234" text-anchor="end">B</text><line class="w" x1="50" y1="190" x2="60" y2="190"/><text class="pin" x="67" y="194">GND</text><polyline class="w lr" points="210,150 250,150"/><polyline class="res" points="250,150 254.2,144 262.5,156 270.8,144 279.2,156 287.5,144 295.8,156 300,150"/><polyline class="w lr" points="300,150 390,150"/><polyline class="w lg" points="210,190 250,190"/><polyline class="res" points="250,190 254.2,184 262.5,196 270.8,184 279.2,196 287.5,184 295.8,196 300,190"/><polyline class="w lg" points="300,190 390,190"/><polyline class="w lb" points="210,230 250,230"/><polyline class="res" points="250,230 254.2,224 262.5,236 270.8,224 279.2,236 287.5,224 295.8,236 300,230"/><polyline class="w lb" points="300,230 390,230"/><text class="lbl" x="275" y="136" text-anchor="middle">220 Ω ×3</text><polyline class="w" points="50,190 35,190 35,200"/><g class="gnd"><line x1="35" y1="200" x2="35" y2="210"/><line x1="25" y1="210" x2="45" y2="210"/><line x1="29" y1="214" x2="41" y2="214"/><line x1="33" y1="218" x2="37" y2="218"/></g><rect class="comp" x="60" y="300" width="140" height="90" rx="8"/><text class="ttl" x="130.0" y="345.0" text-anchor="middle">Buzzer</text><text class="sub" x="130.0" y="363.0" text-anchor="middle">actif</text><line class="w" x1="200" y1="330" x2="210" y2="330"/><text class="pin" x="193" y="334" text-anchor="end">+</text><line class="w" x1="50" y1="360" x2="60" y2="360"/><text class="pin" x="67" y="364">−</text><polyline class="w" points="210,330 390,330"/><polyline class="w" points="50,360 35,360 35,370"/><g class="gnd"><line x1="35" y1="370" x2="35" y2="380"/><line x1="25" y1="380" x2="45" y2="380"/><line x1="29" y1="384" x2="41" y2="384"/><line x1="33" y1="388" x2="37" y2="388"/></g><polyline class="w" points="390,410 372,410 372,420"/><g class="gnd"><line x1="372" y1="420" x2="372" y2="430"/><line x1="362" y1="430" x2="382" y2="430"/><line x1="366" y1="434" x2="378" y2="434"/><line x1="370" y1="438" x2="374" y2="438"/></g><polyline class="w" points="570,350 592,350"/><g class="flag p3"><line x1="592" y1="350" x2="592" y2="334"/><line x1="583" y1="334" x2="601" y2="334"/><text x="592" y="328" text-anchor="middle">3V3</text></g><polyline class="w" points="570,410 590,410 590,420"/><g class="gnd"><line x1="590" y1="420" x2="590" y2="430"/><line x1="580" y1="430" x2="600" y2="430"/><line x1="584" y1="434" x2="596" y2="434"/><line x1="588" y1="438" x2="592" y2="438"/></g><rect class="comp" x="720" y="60" width="160" height="100" rx="8"/><text class="ttl" x="800.0" y="110.0" text-anchor="middle">Servomoteur</text><text class="sub" x="800.0" y="128.0" text-anchor="middle">trappe</text><line class="w" x1="710" y1="120" x2="720" y2="120"/><text class="pin" x="727" y="124">SIG</text><line class="w" x1="880" y1="90" x2="890" y2="90"/><text class="pin" x="873" y="94" text-anchor="end">V+</text><line class="w" x1="880" y1="140" x2="890" y2="140"/><text class="pin" x="873" y="144" text-anchor="end">GND</text><polyline class="w" points="710,120 570,120"/><text class="sig" x="645" y="112" text-anchor="middle">PWM 50 Hz</text><polyline class="w" points="890,90 910,90"/><g class="flag p5"><line x1="910" y1="90" x2="910" y2="74"/><line x1="901" y1="74" x2="919" y2="74"/><text x="910" y="68" text-anchor="middle">5V ext.</text></g><polyline class="w" points="890,140 910,140 910,150"/><g class="gnd"><line x1="910" y1="150" x2="910" y2="160"/><line x1="900" y1="160" x2="920" y2="160"/><line x1="904" y1="164" x2="916" y2="164"/><line x1="908" y1="168" x2="912" y2="168"/></g><rect class="drv" x="720" y="200" width="160" height="240" rx="8"/><text class="ttl" x="800.0" y="320.0" text-anchor="middle">A4988</text><text class="sub" x="800.0" y="338.0" text-anchor="middle">driver pas à pas</text><line class="w" x1="710" y1="230" x2="720" y2="230"/><text class="pin" x="727" y="234">STEP</text><line class="w" x1="710" y1="260" x2="720" y2="260"/><text class="pin" x="727" y="264">DIR</text><line class="w" x1="710" y1="290" x2="720" y2="290"/><text class="pin" x="727" y="294">EN</text><line class="w" x1="710" y1="350" x2="720" y2="350"/><text class="pin" x="727" y="354">VDD</text><line class="w" x1="710" y1="410" x2="720" y2="410"/><text class="pin" x="727" y="414">GND</text><polyline class="w" points="710,230 570,230"/><polyline class="w" points="710,260 570,260"/><polyline class="w" points="710,290 570,290"/><polyline class="w" points="710,350 690,350"/><g class="flag p3"><line x1="690" y1="350" x2="690" y2="334"/><line x1="681" y1="334" x2="699" y2="334"/><text x="690" y="328" text-anchor="middle">3V3</text></g><polyline class="w" points="710,410 690,410 690,420"/><g class="gnd"><line x1="690" y1="420" x2="690" y2="430"/><line x1="680" y1="430" x2="700" y2="430"/><line x1="684" y1="434" x2="696" y2="434"/><line x1="688" y1="438" x2="692" y2="438"/></g><line class="w" x1="880" y1="225" x2="890" y2="225"/><text class="pin" x="873" y="229" text-anchor="end">VMOT</text><line class="w" x1="880" y1="255" x2="890" y2="255"/><text class="pin" x="873" y="259" text-anchor="end">GND</text><line class="w" x1="880" y1="320" x2="890" y2="320"/><text class="pin" x="873" y="324" text-anchor="end">1A</text><line class="w" x1="880" y1="345" x2="890" y2="345"/><text class="pin" x="873" y="349" text-anchor="end">1B</text><line class="w" x1="880" y1="380" x2="890" y2="380"/><text class="pin" x="873" y="384" text-anchor="end">2A</text><line class="w" x1="880" y1="405" x2="890" y2="405"/><text class="pin" x="873" y="409" text-anchor="end">2B</text><polyline class="w" points="890,225 920,225"/><g class="flag p12"><line x1="920" y1="225" x2="920" y2="209"/><line x1="911" y1="209" x2="929" y2="209"/><text x="920" y="203" text-anchor="middle">12V ext.</text></g><polyline class="w" points="890,255 940,255 940,265"/><g class="gnd"><line x1="940" y1="265" x2="940" y2="275"/><line x1="930" y1="275" x2="950" y2="275"/><line x1="934" y1="279" x2="946" y2="279"/><line x1="938" y1="283" x2="942" y2="283"/></g><circle class="dot" cx="905" cy="225" r="3.5"/><polyline class="w" points="905,225 905,236"/><line class="w" x1="897" y1="236" x2="913" y2="236"/><line class="w" x1="897" y1="242" x2="913" y2="242"/><polyline class="w" points="905,242 905,255"/><circle class="dot" cx="905" cy="255" r="3.5"/><text class="lbl" x="962" y="244">100 µF</text><polyline class="w la" points="890,320 1022.3,320"/><polyline class="w la" points="890,345 1007.1,345"/><polyline class="w lb2" points="890,380 1008.8,380"/><polyline class="w lb2" points="890,405 1028.4,405"/><circle class="motor" cx="1060" cy="362" r="55"/><text class="ttl" x="1060" y="367" text-anchor="middle">M</text><text class="sub" x="1060" y="437" text-anchor="middle">moteur pas à pas</text><text class="sub" x="1060" y="453" text-anchor="middle">(ventilateur)</text><text class="lbl la" x="922" y="337">bobine A</text><text class="lbl lb2" x="922" y="397">bobine B</text></svg></div>
+    <p class="hint">Faites glisser le schéma de côté pour le voir en entier.</p>
+    <figcaption>Le driver A4988 reçoit STEP, DIR et EN de l'ESP32 et alimente les deux bobines du moteur depuis le 12V. Un condensateur de 100 µF protège le driver des pics de tension.</figcaption>
+  </figure>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Composant</th><th>Broche composant</th><th>Broche ESP32</th><th>Remarque</th></tr></thead>
+    <tbody>
+      <tr><td>Servomoteur</td><td>SIG · V+ · GND</td><td>GPIO19 · 5V ext. · GND</td><td>SG90 ou MG996R. Alim 5V séparée (≥ 1 A), masse reliée à l'ESP32.</td></tr>
+      <tr><td>A4988 (logique)</td><td>STEP · DIR · EN · VDD · GND</td><td>GPIO26 · GPIO27 · GPIO14 · 3V3 · GND</td><td>Relier RESET et SLEEP entre eux. EN actif à l'état bas.</td></tr>
+      <tr><td>A4988 (puissance)</td><td>VMOT · GND · 1A/1B · 2A/2B</td><td>12V ext. · GND · bobine A · bobine B</td><td class="warn">100 µF sur VMOT. Ne jamais débrancher le moteur sous tension.</td></tr>
+      <tr><td>LED RGB</td><td>R · G · B · cathode</td><td>GPIO25 · GPIO33 · GPIO32 · GND</td><td>220 Ω sur chaque couleur. Anode commune : patte commune sur 3V3 et <code>LED_ANODE_COMMUNE = true</code>.</td></tr>
+      <tr><td>Buzzer actif</td><td>+ · −</td><td>GPIO13 · GND</td><td>Buzzer actif (il sonne seul en 3,3 V). Un buzzer passif demanderait un signal PWM.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="font-size:15px;color:var(--mut)">Avec un L298N à la place de l'A4988 : IN1 → GPIO26, IN2 → GPIO27, IN3 → GPIO14, IN4 → GPIO23, OUT1/OUT2 sur la bobine A, OUT3/OUT4 sur la bobine B, et <code>DRIVER_TYPE = DRIVER_L298N</code> dans le programme.</p>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.rule{border-top:3px solid var(--ink);padding-top:10px}
+.rule.r{border-color:var(--p5)}
+.rule h3{margin:0 0 4px;font-size:17px}
+.rule p{margin:0;font-size:15px}
+</style>
+<section class="band" id="alimentation">
+  <h2>Alimentation et précautions</h2>
+  <div class="rules">
+    <div class="rule r"><h3>Masse commune</h3><p>Relier les GND de l'ESP32, de l'alimentation 5V du servo et de l'alimentation 12V du moteur. Sans masse commune, le servo tremble et le driver ne réagit pas.</p></div>
+    <div class="rule r"><h3>Jamais de 5 V sur un GPIO</h3><p>Les broches de l'ESP32 supportent 3,3 V. L'ECHO du HC-SR04 (1 kΩ / 2 kΩ) et l'AO du MQ-2 (10 kΩ / 20 kΩ) peuvent sortir du 5 V : leurs ponts diviseurs sont obligatoires.</p></div>
+    <div class="rule"><h3>Courant du moteur</h3><p>Régler le potentiomètre de l'A4988 au courant nominal du moteur (Vref ≈ courant × 8 × Rsense, souvent Vref ≈ courant × 0,8). Ajouter un radiateur sur la puce.</p></div>
+    <div class="rule"><h3>Servo séparé</h3><p>Un servo peut tirer plus de 500 mA au démarrage : l'alimenter depuis le VIN de l'ESP32 provoque des redémarrages en boucle.</p></div>
+    <div class="rule"><h3>Broches à éviter</h3><p>GPIO 0, 2, 12 et 15 sont lues au démarrage. Ne rien y brancher.</p></div>
+    <div class="rule"><h3>Raspberry Pi</h3><p>Aucun fil vers les ESP32 : tout passe par le Wi-Fi et MQTT. Alimenter la Pi avec son bloc officiel (5V 3A) et lui donner une IP fixe.</p></div>
+  </div>
+</section>
+
+</body>
+</html>
